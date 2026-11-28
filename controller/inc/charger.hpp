@@ -47,6 +47,8 @@ struct ChargerInputPoll {
     // ---- full poll only (poll_inputs(..., true)); false when not read ----
     bool full = false;              // the fields below were read in this call
     bool battery_present = false;   // REG1D VBAT_PRESENT_STAT
+    bool acrb1_present = false;     // REG1E ACRB1_STAT: USB-C FET pair (Q5) detected at POR
+    bool acrb2_present = false;     // REG1E ACRB2_STAT: dock FET pair (Q4) detected at POR
     bool otg_enabled = false;       // REG12 EN_OTG
     bool en_acdrv1 = false;         // REG13 EN_ACDRV1: VAC1 path on (the chip updates it on its own swaps)
     bool en_acdrv2 = false;         // REG13 EN_ACDRV2: VAC2 path on

@@ -322,6 +322,8 @@ std::expected<void, ControllerError> Charger::poll_inputs(ChargerInputPoll& poll
             }
             poll.full = true;
             poll.battery_present = bat->battery_present;
+            poll.acrb1_present = bat->acrb1_present;
+            poll.acrb2_present = bat->acrb2_present;
             poll.otg_enabled = mux->en_otg;
             poll.en_acdrv1 = mux->en_acdrv1;
             poll.en_acdrv2 = mux->en_acdrv2;
