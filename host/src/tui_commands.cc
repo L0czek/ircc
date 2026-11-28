@@ -208,6 +208,8 @@ void Tui::execute_command(const std::string &command_line) noexcept {
         open_form(args.empty() ? "" : args[0]);
     } else if (cmd == "shutdown" || cmd == "poweroff") {
         handle_shutdown(args);
+    } else if (cmd == "psram") {
+        handle_psram(args);
     } else if (cmd == "emu") {
         handle_emulator(args);
     } else if (cmd == "list" || cmd == "start" || cmd == "stop") {
@@ -688,6 +690,18 @@ void Tui::handle_shutdown(const std::vector<std::string> &args) noexcept {
     if (what == "soft") add_log("Soft stop: applets stopped, VOUT off");
 }
 
+void Tui::handle_psram(const std::vector<std::string> &args) noexcept {
+    // Same request as ▶ on the front panel PSRAM test screen; progress: banner / F5 view
+    if (args.size() != 1 || args[0] != "test") {
+        add_log("Usage: psram test   (rerun training + full test; overwrites the PSRAM, ~30-80 s)");
+        return;
+    }
+    Request req = Request_init_zero;
+    req.which_command = Request_psram_test_tag;
+    connector.send(req);
+    add_log("PSRAM test requested (refused while a test or a scope capture runs)");
+}
+
 void Tui::handle_emulator(const std::vector<std::string> &args) noexcept {
 #if USE_EMULATOR
     HardwareEmulator *emu = connector.emulator();
@@ -879,7 +893,7 @@ void Tui::apply_form() noexcept {
 // =============================================================================
 
 std::vector<std::string> Tui::completions(const std::vector<std::string> &typed, bool trailing_space) const {
-    static const std::vector<std::string> kTop = {"help", "ping", "status", "poll", "info", "log", "charger", "out", "usb", "shutdown", "emu",
+    static const std::vector<std::string> kTop = {"help", "ping", "status", "poll", "info", "log", "charger", "out", "usb", "shutdown", "psram", "emu",
                                                   "scope", "link", "edit", "tab", "msgs", "list", "start", "stop", "quit"};
     static const std::unordered_map<std::string, std::string> kAliases = {{"pd", "usb"}, {"chg", "charger"}, {"output", "out"}};
     static const std::unordered_map<std::string, std::vector<std::string>> kSecond = {
@@ -895,6 +909,7 @@ std::vector<std::string> Tui::completions(const std::vector<std::string> &typed,
         {"tab", {"overview", "power", "scope", "log", "device"}},
         {"edit", {"charger", "out", "usb", "scope"}},
         {"shutdown", {"soft", "ship", "cancel"}},
+        {"psram", {"test"}},
         {"emu", {"dock", "usb"}},
     };
     static const std::unordered_map<std::string, std::vector<std::string>> kKeys = {
@@ -1150,6 +1165,7 @@ void Tui::show_help(const std::string &topic) noexcept {
     add_log("  usb [source on|off | set ... | renegotiate [hard] | edit]");
     add_log("  scope config|edit|arm|trigger|stop|status|read|cancel|load|view");
     add_log("  link baud <rate> | link status   shutdown soft|ship|cancel   emu dock|usb on|off");
+    add_log("  psram test                       rerun the PSRAM training + full test (progress on every tab)");
     add_log("  list | start <applet> [args] | stop <applet>   (start configures with args, then starts)");
     add_log("  <applet> params | get [key] | set <key> <value> | <applet's own command> [args]");
 }

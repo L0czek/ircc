@@ -292,6 +292,9 @@ void HardwareEmulator::send_request(const Request& req) {
         case Request_power_off_tag:
             req_str = "POWER_OFF";
             break;
+        case Request_psram_test_tag:
+            req_str = "PSRAM_TEST";
+            break;
         default:
             req_str = "UNKNOWN_COMMAND";
             break;

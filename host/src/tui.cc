@@ -69,6 +69,17 @@ Tui::Tui(const Options &options) :
     if (poll > 0) {
         schedule_background_task(BackGroundTasks::StatusPoll, std::chrono::seconds(poll), &status_poll_task);
     }
+    // While the boot-time PSRAM test runs, poll 4x per second so its progress bar moves.
+    if (poll > 0) {
+        schedule_background_task(BackGroundTasks::PsramPoll, std::chrono::milliseconds(250), [](Connector &conn) {
+            const auto state = conn.get_state();
+            const auto phase = state.system_status.psram_test.phase;
+            if (state.system_status.has_psram_test && phase != PsramTestPhase_PSRAM_TEST_PASSED &&
+                phase != PsramTestPhase_PSRAM_TEST_FAILED) {
+                status_poll_task(conn);
+            }
+        });
+    }
 
     connector.async_run_receiver();
     request_status();

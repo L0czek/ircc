@@ -6,6 +6,7 @@
 #include "periodic_task.hpp"
 #include "scope_client.hpp"
 #include "trend.hpp"
+#include <chrono>
 #include <boost/asio/io_context.hpp>
 #include <boost/asio/steady_timer.hpp>
 #include <ftxui/component/component_base.hpp>
@@ -40,7 +41,7 @@ public:
     enum class Tab { Overview = 0, Power, Scope, Log, Device };
     static constexpr int kTabCount = 5;
 
-    enum class BackGroundTasks { Keepalive, StatusPoll };
+    enum class BackGroundTasks { Keepalive, StatusPoll, PsramPoll };
 
     explicit Tui(const Options &cfg);
 
@@ -182,8 +183,15 @@ private:
     void handle_log(const std::vector<std::string> &args) noexcept;
     void handle_applet(const std::string &verb, const std::vector<std::string> &args) noexcept;
     void handle_shutdown(const std::vector<std::string> &args) noexcept;
+    void handle_psram(const std::vector<std::string> &args) noexcept;
     void handle_emulator(const std::vector<std::string> &args) noexcept;
     ftxui::Element power_off_banner(const Connector::StateSnapshot &state) const;
+    // Boot-time PSRAM test (SystemStatus.psram_test): banner on every tab while it runs and
+    // shortly after it passed; detailed panel in the Device view.
+    ftxui::Element psram_banner(const Connector::StateSnapshot &state);
+    ftxui::Element psram_panel(const Connector::StateSnapshot &state) const;
+    bool psram_finish_seen = false;
+    std::chrono::steady_clock::time_point psram_finished_at{};
 };
 
 #endif

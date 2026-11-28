@@ -63,6 +63,9 @@ Element Tui::render() noexcept {
     if (state.system_status.has_power_off) {
         rows.push_back(power_off_banner(state));
     }
+    if (state.system_status.has_psram_test) {
+        if (auto banner = psram_banner(state)) rows.push_back(banner);
+    }
     rows.push_back(body | flex);
     rows.push_back(render_messages(message_pane_lines()));
     rows.push_back(render_command_line());
@@ -71,6 +74,165 @@ Element Tui::render() noexcept {
         main = dbox({main, render_form() | clear_under | center});
     }
     return main;
+}
+
+
+// ---------------------------------------------------------------------------------------
+// PSRAM test progress
+// ---------------------------------------------------------------------------------------
+namespace {
+
+bool psram_running(PsramTestPhase p) {
+    return p != PsramTestPhase_PSRAM_TEST_IDLE && p != PsramTestPhase_PSRAM_TEST_PASSED &&
+           p != PsramTestPhase_PSRAM_TEST_FAILED;
+}
+
+const char *psram_phase_name(PsramTestPhase p) {
+    switch (p) {
+        case PsramTestPhase_PSRAM_TEST_TRAINING: return "training";
+        case PsramTestPhase_PSRAM_TEST_BANDWIDTH: return "bandwidth";
+        case PsramTestPhase_PSRAM_TEST_RANDOM: return "random";
+        case PsramTestPhase_PSRAM_TEST_WALKING_ONES: return "walking 1s";
+        case PsramTestPhase_PSRAM_TEST_WALKING_ZEROS: return "walking 0s";
+        case PsramTestPhase_PSRAM_TEST_PASSED: return "passed";
+        case PsramTestPhase_PSRAM_TEST_FAILED: return "FAILED";
+        default: return "idle";
+    }
+}
+
+std::string mmss(uint32_t ms) {
+    const uint32_t s = (ms + 500) / 1000;
+    return std::format("{}:{:02}", s / 60, s % 60);
+}
+
+std::string mbps(uint32_t kbps) { return std::format("{:.1f} MB/s", kbps / 1024.0); }
+
+// Smooth bar: 1/8-cell resolution, each cell colored along a blue -> teal -> green ramp.
+Element gradient_bar(float frac, int width) {
+    static const char *kEighths[] = {"", "▏", "▎", "▍", "▌", "▋", "▊", "▉"};
+    frac = std::clamp(frac, 0.0f, 1.0f);
+    const int eighths = static_cast<int>(std::lround(frac * width * 8));
+    Elements cells;
+    for (int i = 0; i < width; ++i) {
+        const float t = width > 1 ? static_cast<float>(i) / (width - 1) : 0.0f;
+        const auto r = static_cast<uint8_t>(40 + t * 20);
+        const auto g = static_cast<uint8_t>(110 + t * 120);
+        const auto b = static_cast<uint8_t>(220 - t * 100);
+        const int fill = std::clamp(eighths - i * 8, 0, 8);
+        if (fill == 8) {
+            cells.push_back(text("█") | color(Color::RGB(r, g, b)));
+        } else if (fill > 0) {
+            cells.push_back(text(kEighths[fill]) | color(Color::RGB(r, g, b)) | bgcolor(Color::GrayDark));
+        } else {
+            cells.push_back(text(" ") | bgcolor(Color::GrayDark));
+        }
+    }
+    return hbox(std::move(cells));
+}
+
+// Phase boundaries under a bar of `width` cells: bandwidth | iteration 1 | 2 | 3
+Element phase_ruler(int width) {
+    constexpr int kUnits = 4 + 3 * 3 * 2;   // must match MemTest::run_tests() bytes_total
+    std::string line(static_cast<size_t>(width), ' ');
+    std::string out;
+    for (int unit : {4, 10, 16}) {
+        const int x = width * unit / kUnits;
+        if (x > 0 && x < width) line[static_cast<size_t>(x)] = '|';
+    }
+    for (char ch : line) out += ch == '|' ? "╵" : " ";
+    return text(out) | dim;
+}
+
+} // namespace
+
+// One line under the tab bar on every view while the test runs, then for 15 s after a
+// pass; a failure stays.
+Element Tui::psram_banner(const Connector::StateSnapshot &state) {
+    const auto &t = state.system_status.psram_test;
+    const auto now = std::chrono::steady_clock::now();
+    if (psram_running(t.phase)) {
+        psram_finish_seen = false;
+        const std::string phase = t.phase >= PsramTestPhase_PSRAM_TEST_RANDOM && t.has_iteration
+            ? std::format("{} {}/{} {}", psram_phase_name(t.phase), t.iteration, t.has_iterations ? t.iterations : 3,
+                          t.reading ? "read" : "write")
+            : t.phase == PsramTestPhase_PSRAM_TEST_BANDWIDTH ? std::format("bandwidth {}", t.reading ? "read" : "write")
+                                                             : std::string(psram_phase_name(t.phase));
+        Elements row{text(" PSRAM TEST ") | bold | color(Color::Black) | bgcolor(Color::Cyan),
+                     text(std::format(" {:<23} ", phase)) | bold};
+        if (t.phase == PsramTestPhase_PSRAM_TEST_TRAINING) {
+            row.push_back(text(" finding the fastest QSPI clock") | dim);
+        } else {
+            row.push_back(gradient_bar(t.permille / 1000.0f, 40));
+            row.push_back(text(std::format(" {:5.1f}% ", t.permille / 10.0)) | bold);
+            if (t.has_rate_kbps && t.rate_kbps) row.push_back(text(" " + mbps(t.rate_kbps) + " ") | color(Color::Cyan));
+            if (t.has_eta_ms && t.eta_ms) row.push_back(text(" ETA " + mmss(t.eta_ms) + " "));
+        }
+        row.push_back(filler());
+        if (t.has_clock_hz) row.push_back(text(std::format(" {} MHz ", t.clock_hz / 1000000)) | dim);
+        return hbox(std::move(row));
+    }
+    if (!psram_finish_seen) {
+        psram_finish_seen = true;
+        psram_finished_at = now;
+    }
+    const bool passed = t.phase == PsramTestPhase_PSRAM_TEST_PASSED;
+    if (passed && now - psram_finished_at > std::chrono::seconds(15)) {
+        return nullptr;   // hidden
+    }
+    std::string line = passed ? " PSRAM TEST PASSED" : " PSRAM TEST FAILED - PSRAM unusable (scope disabled)";
+    if (t.has_elapsed_ms) line += " in " + mmss(t.elapsed_ms);
+    if (t.has_clock_hz) line += std::format(" at {} MHz", t.clock_hz / 1000000);
+    if (t.has_dma_write_kbps) line += "  DMA write " + mbps(t.dma_write_kbps);
+    if (t.has_dma_read_kbps) line += ", read " + mbps(t.dma_read_kbps);
+    line += " ";
+    return text(line) | bold | color(Color::Black) | bgcolor(passed ? Color::Green : Color::Red);
+}
+
+// Device view: phase checklist, a wide bar with phase ticks, and the numbers.
+Element Tui::psram_panel(const Connector::StateSnapshot &state) const {
+    const auto &t = state.system_status.psram_test;
+    const bool finished = !psram_running(t.phase);
+    const bool passed = t.phase == PsramTestPhase_PSRAM_TEST_PASSED;
+    // Checklist: done steps ✓, current ▶, the rest dim
+    struct Step { const char *name; int index; };
+    static constexpr Step kSteps[] = {{"training", 0}, {"bandwidth", 1}, {"pass 1", 2}, {"pass 2", 3}, {"pass 3", 4}};
+    int current = 0;
+    if (t.phase == PsramTestPhase_PSRAM_TEST_BANDWIDTH) current = 1;
+    else if (t.phase >= PsramTestPhase_PSRAM_TEST_RANDOM && t.phase <= PsramTestPhase_PSRAM_TEST_WALKING_ZEROS)
+        current = 1 + std::max<int>(1, static_cast<int>(t.has_iteration ? t.iteration : 1));
+    else if (finished) current = passed ? 5 : current;
+    Elements steps;
+    for (const auto &st : kSteps) {
+        Element e;
+        if (st.index < current) e = text(std::string(" ✓ ") + st.name + " ") | color(Color::Green);
+        else if (st.index == current && !finished) e = text(std::string(" ▶ ") + st.name + " ") | bold | color(Color::Cyan);
+        else e = text(std::string("   ") + st.name + " ") | dim;
+        steps.push_back(e);
+    }
+    constexpr int kWidth = 48;   // fits the left half of the Device view
+    Elements rows{hbox(std::move(steps))};
+    if (t.phase == PsramTestPhase_PSRAM_TEST_TRAINING) {
+        rows.push_back(text(" finding the fastest QSPI clock (64 KB DMA test per clock)") | dim);
+    } else {
+        rows.push_back(hbox({text(" "), gradient_bar(finished ? 1.0f : t.permille / 1000.0f, kWidth),
+                             text(std::format(" {:5.1f}%", (finished ? 1000 : t.permille) / 10.0)) | bold}));
+        rows.push_back(hbox({text(" "), phase_ruler(kWidth)}));
+    }
+    std::string phase = std::string(psram_phase_name(t.phase));
+    if (!finished && t.phase >= PsramTestPhase_PSRAM_TEST_RANDOM) phase += t.reading ? ", read pass" : ", write pass";
+    rows.push_back(text(" Phase     " + phase) | (finished && !passed ? color(Color::Red) : nothing));
+    std::string timing = " Time      " + (t.has_elapsed_ms ? mmss(t.elapsed_ms) : std::string("-"));
+    if (!finished && t.has_eta_ms && t.eta_ms) timing += "  (ETA " + mmss(t.eta_ms) + ")";
+    rows.push_back(text(timing));
+    if (!finished && t.has_rate_kbps) rows.push_back(text(" Rate      " + mbps(t.rate_kbps)) | color(Color::Cyan));
+    std::string raw = " DMA raw   ";
+    raw += t.has_dma_write_kbps ? "write " + mbps(t.dma_write_kbps) : std::string("write -");
+    raw += t.has_dma_read_kbps ? ", read " + mbps(t.dma_read_kbps) : std::string(", read -");
+    if (t.has_clock_hz) raw += std::format("  at {} MHz", t.clock_hz / 1000000);
+    rows.push_back(text(raw));
+    const std::string title = finished ? (passed ? " PSRAM test: passed " : " PSRAM test: FAILED ") : " PSRAM test ";
+    return window(text(title) | bold | (finished ? color(passed ? Color::Green : Color::Red) : color(Color::Cyan)),
+                  vbox(std::move(rows)));
 }
 
 // Ship-mode power off in progress (front panel SHUTDOWN hold or 'shutdown ship')
@@ -716,7 +878,8 @@ Element Tui::render_device(const Connector::StateSnapshot &state) {
                         state.aux_stats.frames, state.aux_stats.crc_errors)),
     }));
     if (!info) {
-        return vbox({text(" Requesting device info...") | dim, links, filler()});
+        return vbox({text(" Requesting device info...") | dim,
+                     state.system_status.has_psram_test ? psram_panel(state) : text(""), links, filler()});
     }
     const auto &d = *info;
     const std::string reset = reset_cause(d.reset_flags);
@@ -729,7 +892,9 @@ Element Tui::render_device(const Connector::StateSnapshot &state) {
         row(std::format("Heap      {} B free, minimum {} B", d.heap_free, d.heap_min_free)) |
             (d.heap_min_free < 1024 ? color(Color::Red) : nothing),
         row(std::format("Log       {} messages dropped", d.log_dropped)) | (d.log_dropped ? color(Color::Yellow) : nothing),
-        row(std::string("PSRAM     ") + (d.psram_ok ? "OK" : "FAILED")) | (d.psram_ok ? nothing : color(Color::Red)),
+        state.system_status.has_psram_test && psram_running(state.system_status.psram_test.phase)
+            ? row("PSRAM     TESTING") | color(Color::Cyan)
+            : row(std::string("PSRAM     ") + (d.psram_ok ? "OK" : "FAILED")) | (d.psram_ok ? nothing : color(Color::Red)),
         d.has_psram_config ? paragraph(std::string("          ") + d.psram_config) | dim : text(""),
     }));
 
@@ -747,7 +912,13 @@ Element Tui::render_device(const Connector::StateSnapshot &state) {
                                gauge(static_cast<float>(t.stack_free_bytes) / max_free) | color(c) | size(WIDTH, EQUAL, 16)})});
     }
     auto threads = window(text(" Threads (stack high-water mark) ") | bold, gridbox(std::move(table)));
-    return vbox({hbox({general | flex, threads | flex}), links, filler(),
+    // PSRAM test under the Device box: the Threads table on the right is the taller one,
+    // so the left column has room and the view keeps its height.
+    Element left = state.system_status.has_psram_test ? vbox({general, psram_panel(state)}) : general;
+    Elements device_rows{hbox({left | flex, threads | flex})};
+    device_rows.push_back(links);
+    device_rows.push_back(filler());
+    return vbox({vbox(std::move(device_rows)),
                  text(" Refreshed every 5 s while this view is open ('info' to refresh now)") | dim});
 }
 
