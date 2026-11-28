@@ -366,6 +366,11 @@ void PowerPath::step(bool full) noexcept {
         }
     } else if (!sourcing && ac1_since_ms_ && now - ac1_since_ms_ > kNoAttachInfoMs) {
         usb_ma = usb_pd::typec_current_ma(USBPD_APP_RP_DEFAULT);   // VBUS without a Type-C attach
+    } else if (!poll.ac1_present && !poll.ac2_present && !sourcing) {
+        // Nothing plugged in: drop to default USB (0.5 A), the ILIM_HIZ power-up clamp. IINDPM
+        // survives the I2C watchdog and EN_EXTILIM is cleared, so without this the next plug-in
+        // would start at the last contract (e.g. 3 A) until the CAD reports.
+        usb_ma = usb_pd::typec_current_ma(USBPD_APP_RP_DEFAULT);
     } else if (input != ChargerInputSource_CHARGER_INPUT_AC2) {
         have_limits = false;   // boot / just plugged: keep what the chip has until the CAD reports
     }
