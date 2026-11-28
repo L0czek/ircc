@@ -441,11 +441,17 @@ private:
 class SystemModel final : public MenuModel {
 public:
     const char* title(Ui&) noexcept override { return "System"; }
-    size_t count(Ui&) noexcept override { return 8; }
+    static constexpr size_t kPsramTest = 8;
+    size_t count(Ui&) noexcept override { return 9; }
     MenuItem item(Ui&, size_t i) noexcept override {
         static const char* const kLabels[] = {"Firmware", "Board", "Uptime", "Host link",
                                               "Free heap", "I2C recov", "Keypad", "Display err"};
-        return info(kLabels[i]);
+        return i == kPsramTest ? submenu("PSRAM test") : info(kLabels[i]);
+    }
+    void activate(Ui& ui, size_t i) noexcept override {
+        if (i == kPsramTest) {
+            ui.push(psram_test_screen());
+        }
     }
     void info_text(Ui& ui, size_t i, char* buf, size_t n) noexcept override {
         SystemInfo s;

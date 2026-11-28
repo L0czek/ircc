@@ -10,7 +10,8 @@
 //       turn <detents> [fast]      encoder (fast: within 20 ms, accelerated)
 //       shot <name>                save <out_dir>/<name>.png
 //       set <thing> <value>        fake backend: charger_fault 0/1, vout_fault 0/1, host 0/1,
-//                                  usb sink|source|none, dock 0/1
+//                                  usb sink|source|none, dock 0/1,
+//                                  psram_phase <PsramTestPhase>, psram_permille <0..1000>
 #include "ssd1327.hpp"
 #include "ssd1327_emulator.hpp"
 #include "ui/gfx.hpp"
@@ -191,6 +192,8 @@ public:
     bool host = true;
     bool dock = false;
     int usb = 1;   // 0 none, 1 sink, 2 source
+    int psram_phase = 0;          // PsramTestPhase, 0 = no test
+    uint32_t psram_permille = 0;
 
     bool execute(const Request& req, Response& resp) noexcept override {
         switch (req.which_command) {
@@ -235,6 +238,20 @@ public:
                 } else if (a == PowerOffAction_POWER_OFF_CANCEL) {
                     off_state = PowerOffState_POWER_OFF_IDLE;
                 }
+                break;
+            }
+            case Request_psram_test_tag: {
+                const bool busy = psram_phase >= PsramTestPhase_PSRAM_TEST_TRAINING &&
+                                  psram_phase <= PsramTestPhase_PSRAM_TEST_WALKING_ZEROS;
+                if (busy) {
+                    resp.which_payload = Response_system_status_tag;
+                    fill(resp.payload.system_status);
+                    resp.has_result = true;
+                    resp.result.status = ResponseStatusCode_RESPONSE_STATUS_INVALID_STATE;
+                    return true;
+                }
+                psram_phase = PsramTestPhase_PSRAM_TEST_TRAINING;   // the firmware marks it queued at once
+                psram_permille = 0;
                 break;
             }
             case Request_get_system_status_tag:
@@ -329,6 +346,33 @@ private:
                 s.power_off.has_off_in_ms = true;
                 s.power_off.off_in_ms = off_t0 > now ? off_t0 - now : 0;
             }
+        }
+        if (psram_phase != 0) {
+            // Same fields as MessageHandler fills from memtest::progress()
+            PsramTestStatus& p = s.psram_test;
+            s.has_psram_test = true;
+            p.phase = static_cast<PsramTestPhase>(psram_phase);
+            const bool done = p.phase == PsramTestPhase_PSRAM_TEST_PASSED || p.phase == PsramTestPhase_PSRAM_TEST_FAILED;
+            p.permille = done ? 1000 : psram_permille;
+            const uint32_t unit = psram_permille * 22 / 1000;   // 4 bandwidth + 3 x 3 x 2 units
+            p.has_iteration = unit >= 4;
+            p.iteration = unit >= 4 ? (unit - 4) / 6 + 1 : 0;
+            p.has_iterations = true;
+            p.iterations = 3;
+            p.has_reading = true;
+            p.reading = unit % 2 == 1;
+            p.has_rate_kbps = !done;
+            p.rate_kbps = 13500;
+            p.has_elapsed_ms = true;
+            p.elapsed_ms = done ? 25835 : psram_permille * 25835 / 1000;
+            p.has_eta_ms = !done && psram_permille > 0;
+            p.eta_ms = (1000 - psram_permille) * 25835 / 1000;
+            p.has_clock_hz = true;
+            p.clock_hz = 84000000;
+            p.has_dma_write_kbps = psram_permille > 180 || done;
+            p.dma_write_kbps = 26521;
+            p.has_dma_read_kbps = p.has_dma_write_kbps;
+            p.dma_read_kbps = 25395;
         }
         s.has_charger = true;
         s.charger.enabled = chg_on;
@@ -756,6 +800,8 @@ void run_script(Sim& sim, std::istream& in) {
             else if (a == "host") be.host = b == "1";
             else if (a == "dock") be.dock = b == "1";
             else if (a == "usb") be.usb = b == "sink" ? 1 : (b == "source" ? 2 : 0);
+            else if (a == "psram_phase") be.psram_phase = std::stoi(b);
+            else if (a == "psram_permille") be.psram_permille = static_cast<uint32_t>(std::stoi(b));
         } else {
             std::fprintf(stderr, "unknown line: %s\n", line.c_str());
         }

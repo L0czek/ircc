@@ -11,6 +11,7 @@ set(PANEL_UI_SOURCES
     ${PANEL_UI_DIR}/src/menus.cc
     ${PANEL_UI_DIR}/src/dashboard.cc
     ${PANEL_UI_DIR}/src/power_off.cc
+    ${PANEL_UI_DIR}/src/psram_test.cc
     ${PANEL_UI_DIR}/../src/applet_control.cc
 )
 set(PANEL_UI_INC ${PANEL_UI_DIR}/inc ${PANEL_UI_DIR}/../inc)

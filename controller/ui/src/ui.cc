@@ -1,4 +1,5 @@
 #include "ui/ui.hpp"
+#include "ui/screens.hpp"
 
 #include "ui/format.hpp"
 #include "ui/icons.hpp"
@@ -249,6 +250,7 @@ void Ui::poll() noexcept {
     r.which_command = Request_get_system_status_tag;
     (void)execute();
     check_alarms();
+    maybe_show_psram_test(*this);
 }
 
 void Ui::sample_history() noexcept {
