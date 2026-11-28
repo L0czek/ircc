@@ -65,8 +65,9 @@ SRAM ring half/full interrupts ──► PSRAM writer: QUADSPI indirect-write bu
 - [ ] **Fifo Threshold: 4** (or more). Needed for 32-bit DMA writes: the DMA request
       must only fire when 4 FIFO bytes are free. Currently 1: `psram_dma_begin()`
       refuses with ConfigError.
-- [ ] Sample shifting: none is fine for writes; consider half-cycle above ~50 MHz if
-      reads show errors.
+- [ ] **Sample Shifting: None.** Half-cycle samples a full clock after the APS6404L
+      drives data (falling edge), so at 56 MHz every read comes back one nibble ahead
+      and `psram_init()` fails with VerifyFailed (measured on hardware, 2026-11-28).
 - [ ] QUADSPI DMA request (already added on DMA1 Channel 8):
   - Direction: Memory to Peripheral, Mode: Normal, Priority: **Very High**
   - Data width: any - the driver reprograms the channel to word/word per burst.

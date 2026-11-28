@@ -334,6 +334,40 @@ message SystemStatus {
 
     // Present while a ship-mode power off runs (state != IDLE)
     optional PowerOffStatus power_off = 12;
+
+    // Present once the boot-time PSRAM test has started (running, then its result)
+    optional PsramTestStatus psram_test = 13;
+}
+
+// Answered with system_status + result: SUCCESS when the test was started,
+// INVALID_STATE while a test runs or the oscilloscope uses the PSRAM,
+// UNSUPPORTED_COMMAND without a working PSRAM. Progress: SystemStatus.psram_test.
+message PsramTestRequest {}
+
+// Boot-time PSRAM memory training + full test (controller/src/memtest.cc).
+enum PsramTestPhase {
+    PSRAM_TEST_IDLE = 0;
+    PSRAM_TEST_TRAINING = 1;        // finding the fastest QSPI clock
+    PSRAM_TEST_BANDWIDTH = 2;       // raw CPU-polled and DMA throughput
+    PSRAM_TEST_RANDOM = 3;          // random pattern, write all then read all
+    PSRAM_TEST_WALKING_ONES = 4;
+    PSRAM_TEST_WALKING_ZEROS = 5;
+    PSRAM_TEST_PASSED = 6;
+    PSRAM_TEST_FAILED = 7;
+}
+
+message PsramTestStatus {
+    required PsramTestPhase phase = 1;
+    required uint32 permille = 2;        // whole test, 0..1000
+    optional uint32 iteration = 3;       // 1-based, pattern phases
+    optional uint32 iterations = 4;
+    optional bool reading = 5;           // read pass of the current phase (else write)
+    optional uint32 rate_kbps = 6;       // throughput of the current pass
+    optional uint32 elapsed_ms = 7;
+    optional uint32 eta_ms = 8;          // 0 while unknown
+    optional uint32 clock_hz = 9;        // QSPI clock
+    optional uint32 dma_write_kbps = 10; // results of the bandwidth phase
+    optional uint32 dma_read_kbps = 11;
 }
 
 // =============================================================================
@@ -657,6 +691,9 @@ message Request {
     UsbPdRenegotiate usb_pd_renegotiate = 21;
 
     PowerOffRequest power_off = 22;
+
+    // Rerun the PSRAM training + full test (destroys the PSRAM content, ~30-80 s)
+    PsramTestRequest psram_test = 23;
   }
 }
 

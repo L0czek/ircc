@@ -8,6 +8,8 @@
 #include <cstring>
 #include <mutex>
 
+#include "memtest.hpp"
+
 namespace {
 
 constexpr uint32_t kRing = Oscilloscope::kRingSamples;
@@ -150,8 +152,8 @@ std::expected<void, ControllerError> Oscilloscope::configure(const ScopeConfig& 
     if (config.trigger.analog_watchdog && config.trigger.awd_stream >= config.num_channels) {
         return std::unexpected(ControllerError::OscilloscopeInvalidChannel);
     }
-    if (!psram_.psram_is_initialized()) {
-        os::error("Oscilloscope: PSRAM not initialised\n");
+    if (!psram_.psram_is_initialized() || memtest::busy()) {
+        os::error("Oscilloscope: PSRAM not initialised or under test\n");
         return std::unexpected(ControllerError::PSRAM_NotInitialized);
     }
 
@@ -392,6 +394,10 @@ std::expected<void, ControllerError> Oscilloscope::arm() noexcept {
     if (active_ && active_ != this) {
         return std::unexpected(ControllerError::HAL_BUSY);
     }
+    if (memtest::busy()) {
+        return std::unexpected(ControllerError::PSRAM_NotInitialized);
+    }
+    memtest_runs_at_arm_ = memtest::progress().runs;
 
     auto psram_dma = psram_.psram_dma_begin(&Oscilloscope::burst_done_isr, this);
     if (!psram_dma) {
@@ -563,6 +569,10 @@ std::expected<void, ControllerError> Oscilloscope::read(uint32_t channel, int64_
                                                         uint32_t count) noexcept {
     std::lock_guard lock(mutex_);
     if (hardware_running_ || core_.state() != scope::State::Done) {
+        return std::unexpected(ControllerError::OscilloscopeBufferEmpty);
+    }
+    // A PSRAM test since the capture overwrote it
+    if (memtest::busy() || memtest::progress().runs != memtest_runs_at_arm_) {
         return std::unexpected(ControllerError::OscilloscopeBufferEmpty);
     }
     if (channel >= num_streams_ || !out) {

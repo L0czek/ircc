@@ -20,6 +20,7 @@
 #include "log.hpp"
 #include "thread.hpp"
 #include "oscilloscope.hpp"
+#include "memtest.hpp"
 #include "board_io.hpp"
 #include "power_path.hpp"
 #include "usbpd_app.hpp"
@@ -85,6 +86,59 @@ static void power_service(uint32_t period_ms) {
     }
 }
 
+#if defined(resonant_converter_controller) && defined(OSCILLOSCOPE_SUPPORTED)
+// PSRAM memory training + full test (memtest.cc), shown live on the front panel and in
+// hostctl through SystemStatus.psram_test. Runs on defaultTask at low priority: the test
+// busy-waits on the DMA, and the links, panel and log tasks must keep running meanwhile.
+static osThreadId_t g_psram_test_task = nullptr;   // waits for reruns after the boot test
+constexpr uint32_t kPsramRerunFlag = 0x1u;
+
+memtest::RerunResult memtest::request_rerun() {
+    if (!g_psram_test_task) {
+        return RerunResult::Unavailable;
+    }
+    if (busy() || (g_psram_driver && g_psram_driver->psram_dma_active())) {
+        return RerunResult::Busy;
+    }
+    if (oscilloscope) {
+        const scope::State s = oscilloscope->state();
+        if (s == scope::State::PreTrigger || s == scope::State::PostTrigger || s == scope::State::Stopping) {
+            return RerunResult::Busy;
+        }
+    }
+    mark_queued();   // busy() from now on: the oscilloscope refuses to touch the PSRAM
+    Diagnostics::set_psram_state(false, "PSRAM test running");
+    os::info("PSRAM test rerun requested\n");
+    (void)osThreadFlagsSet(g_psram_test_task, kPsramRerunFlag);
+    return RerunResult::Started;
+}
+
+static void run_psram_boot_test(psram::PSRAMDriver& psram) {
+    const osThreadId_t self = osThreadGetId();
+    const osPriority_t priority = osThreadGetPriority(self);
+    (void)osThreadSetPriority(self, osPriorityLow);
+
+    // Fastest QSPI clock that passes a 64 KB test; if none passes, back to the CubeMX clock.
+    const uint32_t cubemx_division = g_board_psram_qspi->Init.ClockPrescaler + 1u;
+    bool ok = memtest::train() != 0;
+    if (!ok && psram.psram_set_clock_prescaler(cubemx_division)) {
+        ok = psram.psram_init().has_value();
+    }
+    // Full-range test (16 MB: random write-all/read-all, walking 1s and 0s). A failure
+    // marks the PSRAM unusable in the diagnostics.
+    if (ok) {
+        ok = memtest::run();
+    }
+    char config[192];
+    psram.psram_describe_config(config, sizeof(config));
+    Diagnostics::set_psram_state(ok, config);
+
+    (void)osThreadSetPriority(self, priority);
+}
+#else
+memtest::RerunResult memtest::request_rerun() { return RerunResult::Unavailable; }
+#endif
+
 extern "C" void controller_system_init(void) {
 
     os::init(os::LogLevel::Debug);
@@ -121,6 +175,7 @@ extern "C" void controller_system_init(void) {
     // A QUADSPI configuration that cannot meet the PSRAM timing is reported and leaves the
     // oscilloscope unusable (configure() returns PSRAM_NotInitialized).
     static psram::PSRAMDriver psram(g_board_psram_qspi);
+    g_psram_driver = &psram;
     auto psram_ready = psram.psram_init();
     if (!psram_ready) {
         char config[192];
@@ -128,11 +183,10 @@ extern "C" void controller_system_init(void) {
         os::error("PSRAM init failed: %s [%s]\n", psram_ready.error().message().c_str(), config);
         Diagnostics::set_psram_state(false, config);
     } else {
-        char config[160];
-        psram.psram_describe_config(config, sizeof(config));
-        Diagnostics::set_psram_state(true, config);
+        // Training and the full test run at the end of this function, once the host links
+        // and the front panel are up to show the progress.
+        Diagnostics::set_psram_state(false, "PSRAM test running");
     }
-    g_psram_driver = &psram;
     static Oscilloscope scope(psram, g_board_tim_adc_trgo);
     oscilloscope = &scope;
 #endif
@@ -174,4 +228,19 @@ extern "C" void controller_system_init(void) {
         &power_service,
         uint32_t{1000}
     );
+
+#if defined(resonant_converter_controller) && defined(OSCILLOSCOPE_SUPPORTED)
+    if (psram_ready) {
+        // defaultTask stays here and runs the test again on request (memtest::request_rerun).
+        // Known before the boot test, so a request during it is refused as busy.
+        g_psram_test_task = osThreadGetId();
+        run_psram_boot_test(psram);
+        for (;;) {
+            const uint32_t flags = osThreadFlagsWait(kPsramRerunFlag, osFlagsWaitAny, osWaitForever);
+            if (!(flags & osFlagsError)) {
+                run_psram_boot_test(psram);
+            }
+        }
+    }
+#endif
 }

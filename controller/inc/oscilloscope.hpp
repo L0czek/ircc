@@ -169,6 +169,7 @@ private:
     ScopeConfig config_{};
     bool configured_ = false;
     bool hardware_running_ = false;
+    uint32_t memtest_runs_at_arm_ = 0;   // memtest::progress().runs when armed (a later test overwrote the capture)
     std::array<Stream, scope::kMaxStreams> streams_{};
     uint32_t num_streams_ = 0;
     uint32_t prescaler_ = 0;

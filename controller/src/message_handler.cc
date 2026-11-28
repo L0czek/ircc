@@ -25,6 +25,12 @@
 #include <cstring>
 #include <expected>
 
+#include "memtest.hpp"
+
+static_assert(static_cast<int>(memtest::Phase::Training) == PsramTestPhase_PSRAM_TEST_TRAINING &&
+                  static_cast<int>(memtest::Phase::Failed) == PsramTestPhase_PSRAM_TEST_FAILED,
+              "memtest::Phase must match PsramTestPhase");
+
 // Global instances - initialized in ctl.cc
 extern Charger* charger;
 extern OutputVoltageRegulator* output_voltage_regulator;
@@ -111,6 +117,40 @@ void fill_system_status(SystemStatus& status, CommandOutcome& outcome) noexcept 
 #endif
     if (g_power_path) {
         status.has_power_off = g_power_path->power_off_status(status.power_off);
+    }
+    {
+        // Boot-time PSRAM test progress (front panel progress screen, host progress bar)
+        const memtest::Progress& p = memtest::progress();
+        if (p.phase != memtest::Phase::Idle) {
+            PsramTestStatus& t = status.psram_test;
+            status.has_psram_test = true;
+            t.phase = static_cast<PsramTestPhase>(p.phase);
+            const uint32_t total = p.bytes_total;
+            const uint32_t done = p.bytes_done;
+            const bool finished = p.phase == memtest::Phase::Passed || p.phase == memtest::Phase::Failed;
+            t.permille = finished ? 1000u
+                       : total ? static_cast<uint32_t>(static_cast<uint64_t>(done) * 1000u / total) : 0u;
+            t.has_iteration = p.iteration != 0;
+            t.iteration = p.iteration;
+            t.has_iterations = true;
+            t.iterations = p.iterations;
+            t.has_reading = true;
+            t.reading = p.reading;
+            t.has_rate_kbps = !finished;
+            t.rate_kbps = p.rate_kbps;
+            const uint32_t elapsed = (finished ? p.end_ms : HAL_GetTick()) - p.start_ms;
+            t.has_elapsed_ms = true;
+            t.elapsed_ms = elapsed;
+            t.has_eta_ms = !finished && done > 0 && total > done;
+            t.eta_ms = t.has_eta_ms ? static_cast<uint32_t>(static_cast<uint64_t>(elapsed) * (total - done) / done) : 0u;
+            t.has_clock_hz = p.clock_hz != 0;
+            t.clock_hz = p.clock_hz;
+            const memtest::Stats& st = memtest::last_stats;
+            t.has_dma_write_kbps = st.raw_write_kbps != 0;
+            t.dma_write_kbps = st.raw_write_kbps;
+            t.has_dma_read_kbps = st.raw_read_kbps != 0;
+            t.dma_read_kbps = st.raw_read_kbps;
+        }
     }
     if (charger) {
         outcome.track(charger->get_status(status));
@@ -385,6 +425,22 @@ void MessageHandler::handle_locked(const Request &req, LinkId origin, Response &
             resp.which_payload = Response_system_status_tag;
             fill_system_status(resp.payload.system_status, outcome);
             outcome.fill(resp);
+            break;
+        }
+
+        case Request_psram_test_tag: {
+            const memtest::RerunResult r = memtest::request_rerun();
+            if (r == memtest::RerunResult::Unavailable) {
+                not_present(resp);
+                break;
+            }
+            CommandOutcome outcome;
+            resp.which_payload = Response_system_status_tag;
+            fill_system_status(resp.payload.system_status, outcome);
+            outcome.fill(resp);
+            resp.has_result = true;
+            resp.result.status = r == memtest::RerunResult::Started ? ResponseStatusCode_RESPONSE_STATUS_SUCCESS
+                                                                    : ResponseStatusCode_RESPONSE_STATUS_INVALID_STATE;
             break;
         }
 
