@@ -163,7 +163,7 @@ extern "C" void controller_system_init(void) {
         .cb_mem = nullptr,
         .cb_size = 0,
         .stack_mem = nullptr,
-        .stack_size = 1024,  // error path formats log messages
+        .stack_size = 2048,  // error path formats log messages (8 B left at 1024)
         .priority = osPriorityBelowNormal,
         .tz_module = 0,
         .reserved = 0

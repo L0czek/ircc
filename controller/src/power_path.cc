@@ -33,7 +33,7 @@ constexpr uint8_t kOffBattery = 0x8;
 constexpr float kOtgVoltageV = 5.0f;
 constexpr float kOtgCurrentA = 3.2f;             // above the advertised 3 A (IOTG accuracy +-2.2 %)
 
-constexpr uint32_t kStackBytes = 1536;
+constexpr uint32_t kStackBytes = 2048;   // 140 B high-water left at 1536 (bring-up 2026-11-28)
 alignas(8) uint64_t g_stack[kStackBytes / 8];
 StaticTask_t g_tcb;
 

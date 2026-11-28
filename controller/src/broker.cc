@@ -82,7 +82,7 @@ void Broker::start() noexcept {
         rx_attr[n] = osThreadAttr_t{};
         rx_attr[n].name = rx_names[n];
         rx_attr[n].attr_bits = osThreadDetached;
-        rx_attr[n].stack_size = 1024;
+        rx_attr[n].stack_size = 1536;   // 16 B high-water left at 1024 (bring-up 2026-11-28)
         rx_attr[n].priority = osPriorityAboveNormal;   // drain the RX rings promptly
         rx_threads[n].emplace(&rx_attr[n], &Broker::rx_thread, std::move(rx));
         ++n;
