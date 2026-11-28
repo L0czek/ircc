@@ -42,6 +42,8 @@
 #include "task.h"
 #include "board.h"
 #include "usbpd_app.h"
+#include "usbpd_cad_hw_if.h"   /* CAD_Init (usbpd_port_set_toggle) */
+#include "usbpd_hw_if.h"       /* Ports[] */
 /* USER CODE END Includes */
 
 /** @addtogroup STM32_USBPD_APPLICATION
@@ -162,9 +164,14 @@ void usbpd_port_early_init(void)
 {
   USBPD_SettingsTypeDef *settings = &DPM_Settings[USBPD_PORT_0];
 
-  /* Only CAD_StateMachine_DRP is compiled (_DRP): with RoleToggle FALSE CAD_Init leaves the
-     CAD state-machine pointer NULL and the CAD thread calls it */
-  settings->CAD_RoleToggle = USBPD_TRUE;
+  /* Sink by default: the sink-only CAD state machine (Rd, no toggling; needs _SNK next to
+     _DRP, see target CMakeLists.txt). usbpd_port_set_toggle() switches to DRP toggling when
+     the source role is enabled. Without _SNK, RoleToggle FALSE would leave the CAD
+     state-machine pointer NULL. */
+#if !defined(_SNK)
+#error "_SNK must be defined next to _DRP (sink-only CAD state machine)"
+#endif
+  settings->CAD_RoleToggle = USBPD_FALSE;
   /* ms per toggle half-period; 0 would make the Realtime CAD thread spin while detached */
   settings->CAD_SNKToggleTime = 40U;
   settings->CAD_SRCToggleTime = 40U;
@@ -179,6 +186,34 @@ void usbpd_port_early_init(void)
   settings->PE_AttemptsDiscovSOP = USBPD_FALSE;
   DPM_USER_Settings[USBPD_PORT_0].PE_DataSwap = USBPD_FALSE;
   DPM_USER_Settings[USBPD_PORT_0].PE_VconnSwap = USBPD_FALSE;
+}
+
+bool usbpd_port_set_toggle(bool drp)
+{
+  USBPD_SettingsTypeDef *settings = &DPM_Settings[USBPD_PORT_0];
+  const uint32_t want = drp ? USBPD_TRUE : USBPD_FALSE;
+  if (settings->CAD_RoleToggle == want)
+  {
+    return true;
+  }
+  if (0U != DPM_Params[USBPD_PORT_0].PE_IsConnected)
+  {
+    return false;   /* attached: the PE runs; switch after the detach */
+  }
+  /* CAD_Init re-programs the resistors (Rd), the UCPD CFG1 and the state-machine pointer and
+     resets the CAD handle; IMR and the RX DMA set-up by the PHY are kept. The kernel lock keeps
+     the Realtime CAD thread out (it cannot be mid-state-machine: this thread has a lower
+     priority and only runs while the CAD thread waits). */
+  const int32_t lock = osKernelLock();
+  settings->CAD_RoleToggle = want;
+  DPM_Params[USBPD_PORT_0].PE_PowerRole = USBPD_PORTPOWERROLE_SNK;
+  CAD_Init(USBPD_PORT_0, settings, &DPM_Params[USBPD_PORT_0], Ports[USBPD_PORT_0].USBPD_CAD_WakeUp);
+  (void)osKernelRestoreLock(lock);
+  if (NULL != Ports[USBPD_PORT_0].USBPD_CAD_WakeUp)
+  {
+    Ports[USBPD_PORT_0].USBPD_CAD_WakeUp();   /* run the new state machine now */
+  }
+  return true;
 }
 
 void usbpd_port_get_info(usbpd_port_info_t *info)

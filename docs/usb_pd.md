@@ -1,7 +1,10 @@
 # USB-C / USB Power Delivery
 
-The USB-C port (J8) is a dual-role power port driven by UCPD1 and the ST USB-PD stack
-(`USBPDCORE_PD3_FULL`, DRP build). Power flows through the BQ25792 charger, except the
+The USB-C port (J8) is driven by UCPD1 and the ST USB-PD stack (`USBPDCORE_PD3_FULL`,
+`_DRP` + `_SNK` build). **Sink by default, source optional:** with the source role off (the
+default) the CAD runs the sink-only state machine (Rd, no toggling), so any partner that can
+source, dual-role ones included, ends up as the source. With `source_enabled` the CAD toggles
+(DRP) and the board can also source. Power flows through the BQ25792 charger, except the
 VOUT bridge:
 
 | Path | Hardware | Firmware |
@@ -32,7 +35,15 @@ AC1_PRESENT status, polled by the `usbpd-power` thread.
   VBAT ≥ 12.5 V); otherwise USB-C stays the input and a warning is logged. When the dock
   goes away the BQ25792 falls back to VAC1 on its own; the policy then restores the USB-C
   limit. The USB-C contract stays up while the dock supplies.
-* **Source, one fixed PDO 5 V / 3 A (Rp 3.0 A)** when `source_enabled`, on one of two paths:
+* **Sink-only vs DRP.** `usbpd_port_set_toggle()` (usbpd_dpm_user.c USER CODE, called by
+  `PowerPath` while detached) re-runs `CAD_Init` with `CAD_RoleToggle` = `source_enabled`
+  under the kernel lock: it re-programs Rd, UCPD CFG1 and the CAD state-machine pointer
+  (IMR and the PHY RX DMA are kept). An attached port keeps its mode until the detach.
+  ST's CAD has no Try.SNK (`CAD_TryFeature` "not yet implemented"), so with DRP toggling the
+  role against a dual-role partner is down to the toggle phase; that is why sinking does not
+  toggle at all.
+* **Source, one fixed PDO 5 V / 3 A (Rp 3.0 A)** when `source_enabled` (off by default), on
+  one of two paths:
   * **No dock: OTG.** Battery present, VBAT ≥ `source_min_battery_voltage` (13.2 V default,
     4S pack; stop below that minus 0.6 V), no OTG fault. VBUS on = VOTG 5.00 V, IOTG 3.2 A,
     EN_OTG=1, EN_ACDRV1=1 (EN_ACDRV2=0).
@@ -154,9 +165,11 @@ a summary line in the F1 charger panel.
    interrupt priority to 5 or lower urgency in CubeMX. Until then the UCPD1_IRQn USER CODE
    in stm32g4xx_it.c restores priority 5 at ISR entry.
 3. **USBPD settings** (optional, the code overrides them in `usbpd_port_early_init`):
-   DRP role toggle on, SNK/SRC toggle 40 ms, Rp 3.0 A, PR_Swap off, sink PDOs 5/9/15/20 V
-   3 A, source PDO 5 V 3 A. Leaving the generated `CAD_RoleToggle = FALSE` with only `_DRP`
-   defined would leave the CAD state machine pointer NULL.
+   role toggle off at boot (sink-only), SNK/SRC toggle 40 ms, Rp 3.0 A, PR_Swap off, sink
+   PDOs 5/9/15/20 V 3 A, source PDO 5 V 3 A. CubeMX defines only `_DRP`; `_SNK` is added in
+   `target/resonant_converter_controller/CMakeLists.txt` (on the `stm32cubemx` interface
+   target) because `CAD_RoleToggle = FALSE` needs `CAD_StateMachine_SNK` (without it the CAD
+   state-machine pointer would stay NULL; usbpd_dpm_user.c has an `#error` for that).
 4. **PD0 label**: name it `USB_DEAD_BATT_DISABLE` (main.c calls it `g_board_lcd_bl`; an alias
    `g_board_usb_dead_batt_disable` is defined in USER CODE PV).
 5. **PC13 label** (optional): `BRIDGE_VOUT_VBUS_USB`, GPIO output, low at reset (already

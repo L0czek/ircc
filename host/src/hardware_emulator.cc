@@ -138,7 +138,7 @@ HardwareEmulator::HardwareEmulator(LogCallback log_callback,
     // USB-C: firmware defaults, a PD 3.0 charger attached on CC1, no dock
     state_.system_status.has_usb_pd_config = true;
     auto& pd_cfg = state_.system_status.usb_pd_config;
-    pd_cfg.source_enabled = true;
+    pd_cfg.source_enabled = false;   // firmware default: sink only
     pd_cfg.max_sink_voltage = 20.0f;
     pd_cfg.max_sink_current = 3.0f;
     pd_cfg.has_source_min_battery_voltage = true;

@@ -135,9 +135,15 @@ int usbpd_port_renegotiate(bool hard_reset);
    the source role must end (dock arrived, battery low) or after a refused attach. */
 void usbpd_port_error_recovery(void);
 
-/* Board hook for main.c USER CODE 2 (before MX_USBPD_Init): DRP toggling, toggle times,
-   Rp 3.0 A, role/data swap and VDM policy (overrides the generated DPM_Settings). */
+/* Board hook for main.c USER CODE 2 (before MX_USBPD_Init): sink-only CAD (no toggling),
+   toggle times, Rp 3.0 A, role/data swap and VDM policy (overrides the generated DPM_Settings). */
 void usbpd_port_early_init(void);
+
+/* Sink by default, source optional: drp = false runs the sink-only CAD state machine (Rd
+   only, the partner never sees Rp), drp = true the DRP toggling one (needed to source).
+   Only while detached; usbpd-power thread. Returns true when the requested mode is in place,
+   false when the port is attached (try again after the detach). */
+bool usbpd_port_set_toggle(bool drp);
 
 #ifdef __cplusplus
 }

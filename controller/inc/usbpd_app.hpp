@@ -20,7 +20,7 @@
 class UsbPdPort {
 public:
     struct Config {
-        bool source_enabled = true;
+        bool source_enabled = false;   // sink by default; "usb source on" enables DRP toggling
         uint32_t max_sink_mv = 20000;
         uint32_t max_sink_ma = 3000;
         uint32_t source_min_vbat_mv = 13200;   // 4S pack: 3.3 V per cell

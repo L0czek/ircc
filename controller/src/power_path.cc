@@ -252,6 +252,12 @@ void PowerPath::step(bool full) noexcept {
     if (off_state_.load(std::memory_order_relaxed) != PowerOffState_POWER_OFF_IDLE) {
         cfg.source_enabled = false;   // powering off: no USB-C source (ends a running one)
     }
+    // Sink by default: the CAD toggles (DRP) only while the source role is enabled; otherwise
+    // it presents Rd alone, so a dual-role partner always ends up as the source. Switched only
+    // while detached (a running source role is ended by the attach/allow logic below first).
+    if (!s.attached) {
+        (void)usbpd_port_set_toggle(cfg.source_enabled);
+    }
     if (full) {
         battery_present_ = poll.battery_present;
         vbat_otg_low_ = poll.vbat_otg_low;

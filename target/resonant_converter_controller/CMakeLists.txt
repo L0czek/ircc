@@ -39,6 +39,10 @@ add_executable(${CMAKE_PROJECT_NAME})
 # Add STM32CubeMX generated sources
 add_subdirectory(cmake/stm32cubemx)
 
+# USB-PD: CubeMX generates only _DRP. _SNK also compiles the sink-only CAD state machine,
+# the default mode (docs/usb_pd.md). On the interface target so every USB-PD file sees it.
+target_compile_definitions(stm32cubemx INTERFACE _SNK)
+
 # Link directories setup
 target_link_directories(${CMAKE_PROJECT_NAME} PRIVATE
     # Add user defined library search paths
