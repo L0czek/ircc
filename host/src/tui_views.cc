@@ -7,6 +7,7 @@
 #include <ftxui/screen/color.hpp>
 #include <algorithm>
 #include <cmath>
+#include <cstring>
 #include <format>
 
 using namespace ftxui;
@@ -66,7 +67,7 @@ Element Tui::render() noexcept {
     if (state.system_status.has_psram_test) {
         if (auto banner = psram_banner(state)) rows.push_back(banner);
     }
-    rows.push_back(body | flex);
+    rows.push_back(body | yframe | flex);   // clipped: a taller view would scroll the terminal
     rows.push_back(render_messages(message_pane_lines()));
     rows.push_back(render_command_line());
     Element main = vbox(std::move(rows));
@@ -186,6 +187,16 @@ Element Tui::psram_banner(const Connector::StateSnapshot &state) {
     if (t.has_dma_read_kbps) line += ", read " + mbps(t.dma_read_kbps);
     line += " ";
     return text(line) | bold | color(Color::Black) | bgcolor(passed ? Color::Green : Color::Red);
+}
+
+// The PSRAM config string ("QSPI ... Hz ..., CS high ...") as two fixed rows: a wrapping
+// paragraph changed the Device box height whenever the column width changed.
+static Element psram_config_rows(const std::string &config) {
+    if (config.empty()) return text("");
+    const auto split = config.find(", CS high");
+    if (split == std::string::npos) return text("          " + config) | dim;
+    return vbox({text("          " + config.substr(0, split)) | dim,
+                 text("          " + config.substr(split + 2)) | dim});
 }
 
 // Device view: phase checklist, a wide bar with phase ticks, and the numbers.
@@ -895,7 +906,7 @@ Element Tui::render_device(const Connector::StateSnapshot &state) {
         state.system_status.has_psram_test && psram_running(state.system_status.psram_test.phase)
             ? row("PSRAM     TESTING") | color(Color::Cyan)
             : row(std::string("PSRAM     ") + (d.psram_ok ? "OK" : "FAILED")) | (d.psram_ok ? nothing : color(Color::Red)),
-        d.has_psram_config ? paragraph(std::string("          ") + d.psram_config) | dim : text(""),
+        psram_config_rows(d.has_psram_config ? d.psram_config : ""),
     }));
 
     static constexpr const char *kStates[] = {"running", "ready", "blocked", "suspended", "deleted"};
@@ -903,19 +914,27 @@ Element Tui::render_device(const Connector::StateSnapshot &state) {
     table.push_back({text(" Thread ") | bold, text(" Prio ") | bold, text(" State ") | bold, text(" Stack free ") | bold});
     uint32_t max_free = 1;
     for (pb_size_t i = 0; i < d.threads_count; ++i) max_free = std::max(max_free, d.threads[i].stack_free_bytes);
-    for (pb_size_t i = 0; i < d.threads_count; ++i) {
-        const auto &t = d.threads[i];
+    // FreeRTOS lists the tasks in its ready/blocked list order, which changes from one
+    // refresh to the next: sort them (priority, then name) so the rows stay put.
+    std::vector<const ThreadInfo *> sorted;
+    for (pb_size_t i = 0; i < d.threads_count; ++i) sorted.push_back(&d.threads[i]);
+    std::sort(sorted.begin(), sorted.end(), [](const ThreadInfo *a, const ThreadInfo *b) {
+        return a->priority != b->priority ? a->priority > b->priority : std::strcmp(a->name, b->name) < 0;
+    });
+    for (const ThreadInfo *tp : sorted) {
+        const auto &t = *tp;
         const Color c = t.stack_free_bytes < 128 ? Color::Red : t.stack_free_bytes < 256 ? Color::Yellow : Color::Green;
-        table.push_back({text(" " + std::string(t.name) + " "), text(std::format(" {:>3} ", t.priority)),
-                         text(std::string(" ") + (t.state < 5 ? kStates[t.state] : "?") + " "),
+        // Fixed widths: a state change ("blocked" -> "suspended") must not move the columns
+        table.push_back({text(std::format(" {:<16} ", t.name)), text(std::format(" {:>3} ", t.priority)),
+                         text(std::format(" {:<9} ", t.state < 5 ? kStates[t.state] : "?")),
                          hbox({text(std::format(" {:>5} B ", t.stack_free_bytes)) | color(c),
-                               gauge(static_cast<float>(t.stack_free_bytes) / max_free) | color(c) | size(WIDTH, EQUAL, 16)})});
+                               gauge(static_cast<float>(t.stack_free_bytes) / max_free) | color(c) | size(WIDTH, EQUAL, 10)})});
     }
     auto threads = window(text(" Threads (stack high-water mark) ") | bold, gridbox(std::move(table)));
     // PSRAM test under the Device box: the Threads table on the right is the taller one,
     // so the left column has room and the view keeps its height.
     Element left = state.system_status.has_psram_test ? vbox({general, psram_panel(state)}) : general;
-    Elements device_rows{hbox({left | flex, threads | flex})};
+    Elements device_rows{hbox({left | flex, threads})};   // the table keeps its natural width
     device_rows.push_back(links);
     device_rows.push_back(filler());
     return vbox({vbox(std::move(device_rows)),

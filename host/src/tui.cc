@@ -12,11 +12,70 @@
 #include <cstdlib>
 #include <fstream>
 #include <stdexcept>
+#include <cerrno>
+#include <cstdio>
+#include <iostream>
+#include <unistd.h>
+#include <streambuf>
+#include <string>
 #include <thread>
 
 using namespace std::chrono_literals;
 
 namespace {
+
+// FTXUI 5 writes each frame through std::cout, which (synced with line-buffered stdio)
+// reaches the terminal one line at a time: the terminal shows half-drawn frames and the
+// screen wobbles. This buffer collects everything up to FTXUI's flush at the end of a
+// frame and sends it in one write, wrapped in synchronized-output marks (DEC mode 2026)
+// so terminals that support it display each frame atomically; others ignore the marks.
+class FrameCoalescer final : public std::streambuf {
+public:
+    FrameCoalescer() : out_(std::cout.rdbuf(this)) { frame_.reserve(64 * 1024); }
+    ~FrameCoalescer() override {
+        sync();
+        std::cout.rdbuf(out_);
+    }
+
+protected:
+    int_type overflow(int_type ch) override {
+        if (ch != traits_type::eof()) frame_.push_back(static_cast<char>(ch));
+        return traits_type::not_eof(ch);
+    }
+    std::streamsize xsputn(const char *s, std::streamsize n) override {
+        frame_.append(s, static_cast<size_t>(n));
+        return n;
+    }
+    int sync() override {
+        if (!frame_.empty()) {
+            static constexpr char kBegin[] = "\x1b[?2026h";
+            static constexpr char kEnd[] = "\x1b[?2026l";
+            std::string chunk;
+            chunk.reserve(frame_.size() + sizeof(kBegin) + sizeof(kEnd));
+            chunk.append(kBegin).append(frame_).append(kEnd);
+            // Straight to the terminal: through stdio the frame would be cut into 4 KB writes
+            out_->pubsync();
+            std::fflush(stdout);
+            const char *p = chunk.data();
+            size_t left = chunk.size();
+            while (left > 0) {
+                const ssize_t n = ::write(STDOUT_FILENO, p, left);
+                if (n < 0) {
+                    if (errno == EINTR) continue;
+                    break;
+                }
+                p += n;
+                left -= static_cast<size_t>(n);
+            }
+            frame_.clear();
+        }
+        return 0;
+    }
+
+private:
+    std::streambuf *out_;
+    std::string frame_;
+};
 
 void sigint_handler(int) {
     auto *active_screen = ftxui::ScreenInteractive::Active();
@@ -42,6 +101,8 @@ Tui::Tui(const Options &options) :
                  [this](const std::string &line) { add_log(line); }),
     screen(ftxui::ScreenInteractive::Fullscreen())
 {
+    static FrameCoalescer frame_coalescer;   // one write per frame (see FrameCoalescer)
+    (void)frame_coalescer;
     trends[kVbus] = {"VBUS", "V", {}};
     trends[kIbus] = {"IBUS", "A", {}};
     trends[kVbat] = {"VBAT", "V", {}};
