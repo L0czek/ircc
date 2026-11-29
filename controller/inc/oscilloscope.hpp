@@ -16,41 +16,45 @@
 #include "aps6404l.hpp"
 
 /**
- * @brief Long-trace oscilloscope: injected ADC conversions streamed into PSRAM
+ * @brief Long-trace oscilloscope: regular-group ADC scans streamed into PSRAM
  *
  * Data path (no CPU per sample):
  *
- *   sample timer (TIM8) TRGO ──► injected conversion on every used ADC (JEXTSEL = T8_TRGO)
- *   TIM8 CCn (n = stream + 1), placed after the conversion ends
- *        ──► DMA request TIM8_CHn ──► DMA copies ADC JDRx into the stream's SRAM ring (circular)
- *   SRAM ring half/full events ──► PSRAM writer: QUADSPI indirect-write bursts fed by the
- *        QUADSPI DMA (psram::PSRAMDriver::psram_dma_write), chained from its TC interrupt
+ *   sample timer (TIM8) TRGO ──► one regular scan on every ADC used (EXTSEL = T8_TRGO)
+ *   ADC regular data ──► the ADC's own DMA (circular, DMA continuous requests) ──► the
+ *        ADC's SRAM ring: one frame per tick = the ADC's channels in rank order
+ *   SRAM ring half/full events ──► PSRAM writer: bulk QUADSPI DMA transfers
+ *        (psram::PSRAMDriver::psram_dma_transfer), chained from its completion interrupt
  *
- * Injected conversions have no ADC DMA request (RM0440 21.4.26: DMA serves regular
- * conversions only), so the copy is paced by the sample timer's compare channels. Each
- * stream is one injected channel and owns one TIM8 compare channel: up to 4 streams.
- * The regular group of the ADCs stays available to other code; injected conversions
- * preempt it.
+ * Each ADC is one capture stream (scope::CaptureCore): it delivers exactly one frame per
+ * tick, so sample indices are common to all channels. The channels of a stream are stored
+ * interleaved (frames) in its SRAM ring and PSRAM region; read() de-interleaves. Up to
+ * kScopeMaxChannels channels in total over up to scope::kMaxStreams ADCs. The ADCs used
+ * belong to the oscilloscope while it runs (their regular group is reprogrammed at
+ * arm()); keep control-loop sampling on another ADC.
  *
  * Capture: a pre-trigger ring per stream in PSRAM. Recording runs until a trigger
- * (software, ADC analog watchdog on a stream, comparator, or external via
+ * (software, ADC analog watchdog on a channel, comparator, or external via
  * trigger_from_isr()) and then for post_trigger_samples more; see scope::CaptureCore.
  *
  * CubeMX requirements (validated at configure()/arm(), errors are logged):
- *  - TIM8 (sample timer): TRGO = update. Channels 1..N: output compare, no output.
- *    DMA requests TIM8_CH1..N: peripheral-to-memory, circular, memory halfword,
- *    peripheral word or halfword, priority high, interrupt enabled.
- *  - ADCs used: injected trigger TIM8_TRGO (the oscilloscope sets the sequence itself).
- *  - QUADSPI: DMA request (memory-to-peripheral, normal), interrupt of that DMA channel
+ *  - TIM8 (sample timer): TRGO = update.
+ *  - Every ADC used: a DMA request linked to it (peripheral to memory, circular,
+ *    memory halfword, memory increment). The oscilloscope sets the sequence, the
+ *    T8_TRGO trigger, scan and DMA continuous requests itself.
+ *  - QUADSPI: DMA request (memory-to-peripheral), interrupt of that DMA channel
  *    enabled, FifoThreshold >= 4, timing valid for the PSRAM (see PSRAMDriver).
- *  - All the DMA channels above at the same NVIC priority (their handlers must not
- *    preempt each other). Trigger interrupts (ADC, COMP EXTI) at the same or lower
- *    priority. Analog watchdog trigger needs the ADC global interrupt; comparator
- *    trigger needs the COMP EXTI interrupt (rising edge) and the comparator started.
+ *  - The ADC DMA channels and the QUADSPI DMA channel at the same NVIC priority (their
+ *    handlers share state without locking). Trigger interrupts (ADC, COMP EXTI) at the
+ *    same or a lower priority. Analog watchdog trigger needs the ADC global interrupt;
+ *    comparator trigger needs the COMP EXTI interrupt (rising edge) and the comparator
+ *    started.
  *
  * The oscilloscope overrides the weak HAL callbacks HAL_ADC_LevelOutOfWindowCallback
  * and HAL_COMP_TriggerCallback.
  */
+
+constexpr uint32_t kScopeMaxChannels = 8;
 
 enum class ScopeTriggerSource : uint8_t {
     Software = 0,
@@ -68,9 +72,9 @@ struct ScopeChannel {
 struct ScopeTriggerConfig {
     bool software = true;
 
-    // Analog watchdog 1 on one stream: trigger when the sample leaves [low, high]
+    // Analog watchdog 1 on one channel: trigger when the sample leaves [low, high]
     bool analog_watchdog = false;
-    uint32_t awd_stream = 0;
+    uint32_t awd_stream = 0;                    // channel index (order of ScopeConfig::channels)
     uint16_t awd_low = 0;
     uint16_t awd_high = 4095;
 
@@ -83,7 +87,7 @@ struct ScopeTriggerConfig {
 };
 
 struct ScopeConfig {
-    std::array<ScopeChannel, scope::kMaxStreams> channels{};
+    std::array<ScopeChannel, kScopeMaxChannels> channels{};
     uint32_t num_channels = 0;
     uint32_t sample_rate_hz = 0;
     uint32_t pre_trigger_samples = 0;
@@ -102,7 +106,7 @@ struct ScopeCaptureInfo {
 
 class Oscilloscope {
 public:
-    static constexpr uint32_t kRingSamples = 4096;   // SRAM ring per stream (8 KB)
+    static constexpr uint32_t kRingSamples = 4096;   // SRAM ring per ADC, halfwords (8 KB)
 
     Oscilloscope(psram::PSRAMDriver& psram, TIM_HandleTypeDef* sample_timer);
     ~Oscilloscope();
@@ -134,7 +138,7 @@ public:
 
     /**
      * @brief Copy samples of a completed capture
-     * @param channel  stream index (order of ScopeConfig::channels)
+     * @param channel  channel index (order of ScopeConfig::channels)
      * @param offset   first sample relative to the trigger (negative = pre-trigger)
      */
     std::expected<void, ControllerError> read(uint32_t channel, int64_t offset, uint16_t* out,
@@ -151,15 +155,18 @@ public:
 #endif
 
 private:
+    // One ADC: its regular sequence (the channels using it, in order), one DMA, one ring
     struct Stream {
         ADC_HandleTypeDef* adc = nullptr;
-        uint32_t channel = 0;
-        uint32_t sampling_time = 0;
-        uint32_t rank = 0;                    // 1..4 within its ADC's injected sequence
-        uint32_t ccr = 0;                     // TIM8 compare value for the JDR copy
-        DMA_HandleTypeDef* dma = nullptr;     // TIM8_CHn DMA
+        DMA_HandleTypeDef* dma = nullptr;     // the ADC's DMA (adc->DMA_Handle)
+        uint32_t width = 0;                   // channels in the sequence = halfwords per frame
+        std::array<uint8_t, kScopeMaxChannels> channel_of_rank{};
         volatile uint32_t laps = 0;           // completed passes over the SRAM ring
         uint32_t psram_base = 0;              // byte address of the stream's PSRAM region
+    };
+    struct ChannelSlot {
+        uint8_t stream = 0;                   // index into streams_
+        uint8_t rank = 0;                     // 0-based position in that ADC's frame
     };
 
     psram::PSRAMDriver& psram_;
@@ -172,10 +179,13 @@ private:
     uint32_t memtest_runs_at_arm_ = 0;   // memtest::progress().runs when armed (a later test overwrote the capture)
     std::array<Stream, scope::kMaxStreams> streams_{};
     uint32_t num_streams_ = 0;
+    std::array<ChannelSlot, kScopeMaxChannels> slots_{};
+    uint32_t num_channels_ = 0;
+    uint32_t ring_frames_ = 0;                // frames per SRAM ring (all streams)
     uint32_t prescaler_ = 0;
     uint32_t period_ = 0;
     uint32_t actual_rate_hz_ = 0;
-    uint32_t region_samples_ = 0;
+    uint32_t region_frames_ = 0;              // frames per PSRAM region (all streams)
     std::array<bool, 5> calibrated_{};        // ADC1..ADC5
 
     scope::CaptureCore core_;
@@ -184,11 +194,13 @@ private:
 
     static Oscilloscope* active_;
     static uint16_t rings_[scope::kMaxStreams][kRingSamples];
+    static constexpr uint32_t kReadBufferHalfwords = 256;
+    static uint16_t read_buffer_[kReadBufferHalfwords];   // read(): PSRAM frames to de-interleave
 
     // configuration helpers
     std::expected<void, ControllerError> plan_timing() noexcept;
     std::expected<void, ControllerError> setup_adcs() noexcept;
-    std::expected<void, ControllerError> start_stream_dmas() noexcept;
+    std::expected<void, ControllerError> start_streams() noexcept;
     void start_timer() noexcept;
     void stop_timer() noexcept;
     void release_hardware() noexcept;

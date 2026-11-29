@@ -13,9 +13,9 @@
 namespace {
 
 constexpr uint32_t kRing = Oscilloscope::kRingSamples;
-constexpr uint32_t kRegionAlignBytes = 2048;   // PSRAM page in dual-flash bus space; multiple of any burst
+constexpr uint32_t kRegionAlignBytes = 2048;   // PSRAM page in dual-flash bus space
+constexpr uint32_t kBurstTargetBytes = 512;    // PSRAM write per ring burst (the driver splits it for tCEM)
 constexpr uint32_t kAdcTriggerLatencyHalfCycles = 2 * 8;   // trigger sync + margin, in ADC half cycles
-constexpr uint32_t kCompareMarginTicks = 2;
 
 // Masks interrupts for a short critical section shared with the capture ISRs.
 class IrqLock {
@@ -91,34 +91,23 @@ int adc_index(const ADC_HandleTypeDef* hadc) {
     return -1;
 }
 
-uint32_t injected_rank(uint32_t rank) {
-    static constexpr uint32_t kRanks[] = {ADC_INJECTED_RANK_1, ADC_INJECTED_RANK_2, ADC_INJECTED_RANK_3,
-                                          ADC_INJECTED_RANK_4};
-    return kRanks[rank - 1u];
+constexpr uint32_t kRegularRanks[kScopeMaxChannels] = {
+    ADC_REGULAR_RANK_1, ADC_REGULAR_RANK_2, ADC_REGULAR_RANK_3, ADC_REGULAR_RANK_4,
+    ADC_REGULAR_RANK_5, ADC_REGULAR_RANK_6, ADC_REGULAR_RANK_7, ADC_REGULAR_RANK_8,
+};
+
+// The ADC's DMA as the oscilloscope needs it: circular, halfword into an incrementing buffer
+bool dma_fits(const DMA_HandleTypeDef* dma) {
+    return dma && dma->Instance && dma->Init.Direction == DMA_PERIPH_TO_MEMORY && dma->Init.Mode == DMA_CIRCULAR &&
+           dma->Init.MemDataAlignment == DMA_MDATAALIGN_HALFWORD && dma->Init.MemInc == DMA_MINC_ENABLE &&
+           dma->Init.PeriphInc == DMA_PINC_DISABLE;
 }
-
-constexpr uint32_t kTim8Requests[scope::kMaxStreams] = {DMA_REQUEST_TIM8_CH1, DMA_REQUEST_TIM8_CH2,
-                                                        DMA_REQUEST_TIM8_CH3, DMA_REQUEST_TIM8_CH4};
-
-// Configure compare channel `ch` (0..3) as output compare "frozen" (no output) at `ccr`.
-void set_compare_channel(TIM_TypeDef* t, uint32_t ch, uint32_t ccr) {
-    volatile uint32_t* ccmr = (ch < 2) ? &t->CCMR1 : &t->CCMR2;
-    const uint32_t shift = (ch & 1u) ? 8u : 0u;
-    // CCxS = 00 (output), OCxM = 0000 (frozen; bit 16/24 is OCxM[3]), no preload
-    const uint32_t mask = (TIM_CCMR1_CC1S | TIM_CCMR1_OC1M | TIM_CCMR1_OC1PE | TIM_CCMR1_OC1FE) << shift;
-    *ccmr &= ~mask;
-    t->CCER &= ~(TIM_CCER_CC1E << (4u * ch));
-    volatile uint32_t* ccr_reg[] = {&t->CCR1, &t->CCR2, &t->CCR3, &t->CCR4};
-    *ccr_reg[ch] = ccr;
-}
-
-constexpr uint32_t kCcDmaEnable[scope::kMaxStreams] = {TIM_DIER_CC1DE, TIM_DIER_CC2DE, TIM_DIER_CC3DE,
-                                                       TIM_DIER_CC4DE};
 
 } // namespace
 
 Oscilloscope* Oscilloscope::active_ = nullptr;
 alignas(4) uint16_t Oscilloscope::rings_[scope::kMaxStreams][Oscilloscope::kRingSamples];
+alignas(4) uint16_t Oscilloscope::read_buffer_[Oscilloscope::kReadBufferHalfwords];
 
 Oscilloscope::Oscilloscope(psram::PSRAMDriver& psram, TIM_HandleTypeDef* sample_timer)
     : psram_(psram), timer_(sample_timer), mutex_(nullptr)
@@ -141,12 +130,12 @@ std::expected<void, ControllerError> Oscilloscope::configure(const ScopeConfig& 
     configured_ = false;
 
     if (!timer_ || timer_->Instance != TIM8) {
-        // Injected trigger (T8_TRGO) and DMA requests (TIM8_CHx) are tied to TIM8.
+        // The regular trigger (EXTSEL = T8_TRGO) is tied to TIM8.
         os::error("Oscilloscope: sample timer must be TIM8\n");
         return std::unexpected(ControllerError::OscilloscopeNotConfigured);
     }
-    if (config.num_channels == 0 || config.num_channels > scope::kMaxStreams || config.sample_rate_hz == 0) {
-        os::error("Oscilloscope: need 1..%u channels and a sample rate\n", static_cast<unsigned>(scope::kMaxStreams));
+    if (config.num_channels == 0 || config.num_channels > kScopeMaxChannels || config.sample_rate_hz == 0) {
+        os::error("Oscilloscope: need 1..%u channels and a sample rate\n", static_cast<unsigned>(kScopeMaxChannels));
         return std::unexpected(ControllerError::OscilloscopeInvalidChannel);
     }
     if (config.trigger.analog_watchdog && config.trigger.awd_stream >= config.num_channels) {
@@ -157,37 +146,47 @@ std::expected<void, ControllerError> Oscilloscope::configure(const ScopeConfig& 
         return std::unexpected(ControllerError::PSRAM_NotInitialized);
     }
 
-    // Streams: one injected channel each, ranks assigned per ADC in channel order.
-    std::array<uint32_t, 5> per_adc{};
-    for (uint32_t s = 0; s < config.num_channels; ++s) {
-        const ScopeChannel& c = config.channels[s];
-        const int a = c.adc ? adc_index(c.adc) : -1;
-        if (a < 0 || sampling_half_cycles(c.sampling_time) == 0) {
-            os::error("Oscilloscope: channel %u: invalid ADC or sampling time\n", static_cast<unsigned>(s));
+    // Streams: one per ADC, its channels in request order (= rank order of the scan).
+    num_streams_ = 0;
+    for (uint32_t c = 0; c < config.num_channels; ++c) {
+        const ScopeChannel& ch = config.channels[c];
+        if (!ch.adc || adc_index(ch.adc) < 0 || sampling_half_cycles(ch.sampling_time) == 0) {
+            os::error("Oscilloscope: channel %u: invalid ADC or sampling time\n", static_cast<unsigned>(c));
             return std::unexpected(ControllerError::OscilloscopeInvalidChannel);
         }
-        if (++per_adc[a] > 4) {
-            os::error("Oscilloscope: more than 4 injected channels on ADC%d\n", a + 1);
-            return std::unexpected(ControllerError::OscilloscopeInvalidChannel);
+        uint32_t s = 0;
+        while (s < num_streams_ && streams_[s].adc != ch.adc) {
+            ++s;
         }
-        DMA_HandleTypeDef* dma = timer_->hdma[TIM_DMA_ID_CC1 + s];
-        if (!dma || !dma->Instance || dma->Init.Request != kTim8Requests[s] ||
-            dma->Init.Direction != DMA_PERIPH_TO_MEMORY || dma->Init.Mode != DMA_CIRCULAR ||
-            dma->Init.MemDataAlignment != DMA_MDATAALIGN_HALFWORD || dma->Init.MemInc != DMA_MINC_ENABLE ||
-            dma->Init.PeriphInc != DMA_PINC_DISABLE) {
-            os::error("Oscilloscope: channel %u needs DMA request TIM8_CH%u (periph->mem, circular, "
-                      "memory halfword) in CubeMX\n", static_cast<unsigned>(s), static_cast<unsigned>(s + 1));
-            return std::unexpected(ControllerError::OscilloscopeNotConfigured);
+        if (s == num_streams_) {
+            if (num_streams_ == scope::kMaxStreams) {
+                os::error("Oscilloscope: more than %u ADCs\n", static_cast<unsigned>(scope::kMaxStreams));
+                return std::unexpected(ControllerError::OscilloscopeInvalidChannel);
+            }
+            if (!dma_fits(ch.adc->DMA_Handle)) {
+                os::error("Oscilloscope: ADC%d needs its DMA request in CubeMX (periph->mem, circular, "
+                          "memory halfword, memory increment)\n", adc_index(ch.adc) + 1);
+                return std::unexpected(ControllerError::OscilloscopeNotConfigured);
+            }
+            Stream& st = streams_[s];
+            st = Stream{};
+            st.adc = ch.adc;
+            st.dma = ch.adc->DMA_Handle;
+            ++num_streams_;
         }
         Stream& st = streams_[s];
-        st = Stream{};
-        st.adc = c.adc;
-        st.channel = c.channel;
-        st.sampling_time = c.sampling_time;
-        st.rank = per_adc[a];
-        st.dma = dma;
+        for (uint32_t r = 0; r < st.width; ++r) {
+            if (config.channels[st.channel_of_rank[r]].channel == ch.channel) {
+                os::error("Oscilloscope: channel %u repeats an input of ADC%d\n", static_cast<unsigned>(c),
+                          adc_index(ch.adc) + 1);
+                return std::unexpected(ControllerError::OscilloscopeInvalidChannel);
+            }
+        }
+        st.channel_of_rank[st.width] = static_cast<uint8_t>(c);
+        slots_[c] = ChannelSlot{static_cast<uint8_t>(s), static_cast<uint8_t>(st.width)};
+        ++st.width;
     }
-    num_streams_ = config.num_channels;
+    num_channels_ = config.num_channels;
     config_ = config;
 
     auto r = plan_timing();
@@ -195,32 +194,38 @@ std::expected<void, ControllerError> Oscilloscope::configure(const ScopeConfig& 
         return r;
     }
 
-    // PSRAM layout: one ring region per stream, page aligned.
-    const size_t burst_bytes = psram_.psram_dma_burst_bytes();
-    if (burst_bytes == 0 || (kRing % (burst_bytes / 2u * 2u)) != 0) {
-        os::error("Oscilloscope: PSRAM clock too slow for DMA bursts\n");
-        return std::unexpected(ControllerError::PSRAM_ClockTooSlow);
+    // Common frame counts for all streams (each stream gets one frame per tick).
+    uint32_t max_width = 0;
+    for (uint32_t s = 0; s < num_streams_; ++s) {
+        max_width = std::max(max_width, streams_[s].width);
+    }
+    // Burst: even number of frames (the core needs even bursts; 2 frames = 4-byte multiple).
+    uint32_t burst_frames = (kBurstTargetBytes / (2u * max_width)) & ~1u;
+    burst_frames = std::max<uint32_t>(burst_frames, 2u);
+    ring_frames_ = (kRing / max_width) / (2u * burst_frames) * (2u * burst_frames);
+    if (ring_frames_ == 0) {
+        return std::unexpected(ControllerError::OscilloscopeNotConfigured);
     }
     const uint32_t region_bytes =
         static_cast<uint32_t>(psram_.psram_get_size() / num_streams_) / kRegionAlignBytes * kRegionAlignBytes;
-    region_samples_ = region_bytes / 2u;
+    region_frames_ = region_bytes / (2u * max_width) / burst_frames * burst_frames;
     for (uint32_t s = 0; s < num_streams_; ++s) {
         streams_[s].psram_base = s * region_bytes;
     }
 
     scope::CoreConfig core{};
     core.num_streams = num_streams_;
-    core.ring_samples = kRing;
-    core.burst_samples = static_cast<uint32_t>(burst_bytes / 2u);
-    core.region_samples = region_samples_;
+    core.ring_samples = ring_frames_;
+    core.burst_samples = burst_frames;
+    core.region_samples = region_frames_;
     core.pre_samples = config.pre_trigger_samples;
     core.post_samples = config.post_trigger_samples;
     core.require_full_pretrigger = config.trigger.require_full_pretrigger;
     if (!core_.configure(core)) {
         os::error("Oscilloscope: pre (%lu) + post (%lu) + %lu exceeds %lu samples per channel\n",
                   static_cast<unsigned long>(config.pre_trigger_samples),
-                  static_cast<unsigned long>(config.post_trigger_samples), static_cast<unsigned long>(kRing),
-                  static_cast<unsigned long>(region_samples_));
+                  static_cast<unsigned long>(config.post_trigger_samples), static_cast<unsigned long>(ring_frames_),
+                  static_cast<unsigned long>(region_frames_));
         return std::unexpected(ControllerError::OscilloscopeBufferOverflow);
     }
 
@@ -240,27 +245,26 @@ std::expected<void, ControllerError> Oscilloscope::plan_timing() noexcept {
                                     config_.sample_rate_hz) - 1u;
     actual_rate_hz_ = f_cnt / (period_ + 1u);
 
-    // Each stream's JDR is copied once its injected rank has been converted.
+    // A whole scan (all ranks of the ADC) must end before the next trigger.
     for (uint32_t s = 0; s < num_streams_; ++s) {
-        Stream& st = streams_[s];
+        const Stream& st = streams_[s];
         const uint32_t f_adc = adc_clock_hz(st.adc);
         if (f_adc == 0) {
             return std::unexpected(ControllerError::OscilloscopeNotConfigured);
         }
         uint64_t half_cycles = kAdcTriggerLatencyHalfCycles;
-        for (uint32_t j = 0; j < num_streams_; ++j) {
-            if (streams_[j].adc == st.adc && streams_[j].rank <= st.rank) {
-                half_cycles += sampling_half_cycles(streams_[j].sampling_time) + conversion_half_cycles(st.adc);
-            }
+        for (uint32_t r = 0; r < st.width; ++r) {
+            half_cycles += sampling_half_cycles(config_.channels[st.channel_of_rank[r]].sampling_time) +
+                           conversion_half_cycles(st.adc);
         }
-        const uint64_t ccr = (half_cycles * f_cnt + 2ull * f_adc - 1u) / (2ull * f_adc) + kCompareMarginTicks;
-        if (ccr + 1u >= period_) {
-            os::error("Oscilloscope: %lu Hz too fast for channel %lu sampling time (needs %llu of %lu timer ticks)\n",
-                      static_cast<unsigned long>(config_.sample_rate_hz), static_cast<unsigned long>(s),
-                      static_cast<unsigned long long>(ccr + 1u), static_cast<unsigned long>(period_));
+        const uint64_t need = (half_cycles * f_cnt + 2ull * f_adc - 1u) / (2ull * f_adc);
+        if (need + 1u >= period_) {
+            os::error("Oscilloscope: %lu Hz too fast for the %lu channel(s) on ADC%d (scan needs %llu of %lu "
+                      "timer ticks)\n", static_cast<unsigned long>(config_.sample_rate_hz),
+                      static_cast<unsigned long>(st.width), adc_index(st.adc) + 1,
+                      static_cast<unsigned long long>(need + 1u), static_cast<unsigned long>(period_));
             return std::unexpected(ControllerError::OscilloscopeNotConfigured);
         }
-        st.ccr = static_cast<uint32_t>(ccr);
     }
     return {};
 }
@@ -271,52 +275,54 @@ std::expected<void, ControllerError> Oscilloscope::plan_timing() noexcept {
 
 std::expected<void, ControllerError> Oscilloscope::setup_adcs() noexcept {
     for (uint32_t s = 0; s < num_streams_; ++s) {
-        ADC_HandleTypeDef* adc = streams_[s].adc;
-        if (streams_[s].rank == 1) {
-            // First stream of this ADC: stop it and (once) calibrate while disabled.
-            if (HAL_ADC_GetState(adc) & HAL_ADC_STATE_INJ_BUSY) {
-                (void)HAL_ADCEx_InjectedStop(adc);
-            }
-            const int a = adc_index(adc);
-            if (!calibrated_[a] && (adc->Instance->CR & ADC_CR_ADEN) == 0) {
-                if (HAL_ADCEx_Calibration_Start(adc, ADC_SINGLE_ENDED) == HAL_OK) {
-                    calibrated_[a] = true;
-                }
+        Stream& st = streams_[s];
+        ADC_HandleTypeDef* adc = st.adc;
+        if (HAL_ADC_GetState(adc) & HAL_ADC_STATE_REG_BUSY) {
+            (void)HAL_ADC_Stop_DMA(adc);
+        }
+        const int a = adc_index(adc);
+        if (!calibrated_[a] && (adc->Instance->CR & ADC_CR_ADEN) == 0) {
+            if (HAL_ADCEx_Calibration_Start(adc, ADC_SINGLE_ENDED) == HAL_OK) {
+                calibrated_[a] = true;
             }
         }
-        uint32_t on_adc = 0;
-        for (uint32_t j = 0; j < num_streams_; ++j) {
-            on_adc += (streams_[j].adc == adc) ? 1u : 0u;
+
+        // Regular group: the stream's channels as one scan per T8_TRGO, every result to the DMA.
+        adc->Init.ScanConvMode = st.width > 1 ? ADC_SCAN_ENABLE : ADC_SCAN_DISABLE;
+        adc->Init.NbrOfConversion = st.width;
+        adc->Init.ContinuousConvMode = DISABLE;
+        adc->Init.DiscontinuousConvMode = DISABLE;
+        adc->Init.ExternalTrigConv = ADC_EXTERNALTRIG_T8_TRGO;
+        adc->Init.ExternalTrigConvEdge = ADC_EXTERNALTRIGCONVEDGE_RISING;
+        adc->Init.DMAContinuousRequests = ENABLE;
+        adc->Init.Overrun = ADC_OVR_DATA_OVERWRITTEN;
+        HAL_StatusTypeDef init = HAL_ADC_Init(adc);
+        if (init != HAL_OK) {
+            os::error("Oscilloscope: ADC%d init failed (%d)\n", a + 1, static_cast<int>(init));
+            return std::unexpected(from_hal_status(init));
+        }
+        for (uint32_t r = 0; r < st.width; ++r) {
+            const ScopeChannel& ch = config_.channels[st.channel_of_rank[r]];
+            ADC_ChannelConfTypeDef cc = {};
+            cc.Channel = ch.channel;
+            cc.Rank = kRegularRanks[r];
+            cc.SamplingTime = ch.sampling_time;
+            cc.SingleDiff = ADC_SINGLE_ENDED;
+            cc.OffsetNumber = ADC_OFFSET_NONE;
+            cc.Offset = 0;
+            HAL_StatusTypeDef cs = HAL_ADC_ConfigChannel(adc, &cc);
+            if (cs != HAL_OK) {
+                os::error("Oscilloscope: ADC%d rank %lu config failed (%d)\n", a + 1,
+                          static_cast<unsigned long>(r + 1u), static_cast<int>(cs));
+                return std::unexpected(from_hal_status(cs));
+            }
         }
 
-        ADC_InjectionConfTypeDef inj = {};
-        inj.InjectedChannel = streams_[s].channel;
-        inj.InjectedRank = injected_rank(streams_[s].rank);
-        inj.InjectedSamplingTime = streams_[s].sampling_time;
-        inj.InjectedSingleDiff = ADC_SINGLE_ENDED;
-        inj.InjectedOffsetNumber = ADC_OFFSET_NONE;
-        inj.InjectedOffset = 0;
-        inj.InjectedOffsetSign = ADC_OFFSET_SIGN_NEGATIVE;
-        inj.InjectedOffsetSaturation = DISABLE;
-        inj.InjectedNbrOfConversion = on_adc;
-        inj.InjectedDiscontinuousConvMode = DISABLE;
-        inj.AutoInjectedConv = DISABLE;
-        inj.QueueInjectedContext = DISABLE;
-        inj.ExternalTrigInjecConv = ADC_EXTERNALTRIGINJEC_T8_TRGO;
-        inj.ExternalTrigInjecConvEdge = ADC_EXTERNALTRIGINJECCONV_EDGE_RISING;
-        inj.InjecOversamplingMode = DISABLE;
-        HAL_StatusTypeDef st = HAL_ADCEx_InjectedConfigChannel(adc, &inj);
-        if (st != HAL_OK) {
-            os::error("Oscilloscope: injected config of channel %u failed (%d)\n", static_cast<unsigned>(s),
-                      static_cast<int>(st));
-            return std::unexpected(from_hal_status(st));
-        }
-
-        if (config_.trigger.analog_watchdog && config_.trigger.awd_stream == s) {
+        if (config_.trigger.analog_watchdog && slots_[config_.trigger.awd_stream].stream == s) {
             ADC_AnalogWDGConfTypeDef awd = {};
             awd.WatchdogNumber = ADC_ANALOGWATCHDOG_1;
-            awd.WatchdogMode = ADC_ANALOGWATCHDOG_SINGLE_INJEC;
-            awd.Channel = streams_[s].channel;
+            awd.WatchdogMode = ADC_ANALOGWATCHDOG_SINGLE_REG;
+            awd.Channel = config_.channels[config_.trigger.awd_stream].channel;
             awd.ITMode = DISABLE;   // enabled once the pre-trigger holdoff has passed
             awd.HighThreshold = config_.trigger.awd_high;
             awd.LowThreshold = config_.trigger.awd_low;
@@ -331,24 +337,25 @@ std::expected<void, ControllerError> Oscilloscope::setup_adcs() noexcept {
     return {};
 }
 
-std::expected<void, ControllerError> Oscilloscope::start_stream_dmas() noexcept {
+// Enable each ADC with its DMA running into the ring; conversions wait for T8_TRGO.
+std::expected<void, ControllerError> Oscilloscope::start_streams() noexcept {
     for (uint32_t s = 0; s < num_streams_; ++s) {
         Stream& st = streams_[s];
-        if (st.dma->State != HAL_DMA_STATE_READY) {
-            (void)HAL_DMA_Abort(st.dma);
-        }
         st.laps = 0;
+        HAL_StatusTypeDef r = HAL_ADC_Start_DMA(st.adc, reinterpret_cast<uint32_t*>(&rings_[s][0]),
+                                                ring_frames_ * st.width);
+        if (r != HAL_OK) {
+            os::error("Oscilloscope: ADC%d DMA start failed (%d)\n", adc_index(st.adc) + 1, static_cast<int>(r));
+            return std::unexpected(ControllerError::OscilloscopeDMAError);
+        }
+        // HAL_ADC_Start_DMA set its own callbacks; the timer is stopped, so no event yet.
         st.dma->XferHalfCpltCallback = &Oscilloscope::dma_half_isr;
         st.dma->XferCpltCallback = &Oscilloscope::dma_full_isr;
         st.dma->XferErrorCallback = &Oscilloscope::dma_error_isr;
         st.dma->XferAbortCallback = nullptr;
-        // JDR1..JDR4 are consecutive registers; the stream reads the JDR of its rank.
-        const uint32_t src = reinterpret_cast<uint32_t>(&st.adc->Instance->JDR1 + (st.rank - 1u));
-        const uint32_t dst = reinterpret_cast<uint32_t>(&rings_[s][0]);
-        HAL_StatusTypeDef r = HAL_DMA_Start_IT(st.dma, src, dst, kRing);
-        if (r != HAL_OK) {
-            return std::unexpected(ControllerError::OscilloscopeDMAError);
-        }
+        // Overrun is expected to be impossible with the DMA reading every result; the ADC
+        // interrupt is not ours (and may be off in NVIC).
+        __HAL_ADC_DISABLE_IT(st.adc, ADC_IT_OVR);
     }
     return {};
 }
@@ -359,27 +366,17 @@ void Oscilloscope::start_timer() noexcept {
     t->DIER &= ~(TIM_DIER_CC1DE | TIM_DIER_CC2DE | TIM_DIER_CC3DE | TIM_DIER_CC4DE | TIM_DIER_UDE);
     t->PSC = prescaler_;
     t->ARR = period_;
-    for (uint32_t s = 0; s < num_streams_; ++s) {
-        set_compare_channel(t, s, streams_[s].ccr);
-    }
-    t->CR2 = (t->CR2 & ~TIM_CR2_MMS) | TIM_TRGO_UPDATE;   // TRGO on update -> injected trigger
+    t->CR2 = (t->CR2 & ~TIM_CR2_MMS) | TIM_TRGO_UPDATE;   // TRGO on update -> regular trigger
     t->CNT = 0;
-    // UG loads PSC/ARR and raises TRGO: sample 0 is converted now and copied at CCRn,
-    // then one sample per period.
+    // UG loads PSC/ARR and raises TRGO: scan 0 starts now, then one scan per period.
     t->EGR = TIM_EGR_UG;
     t->SR = 0;
-    uint32_t dier = 0;
-    for (uint32_t s = 0; s < num_streams_; ++s) {
-        dier |= kCcDmaEnable[s];
-    }
-    t->DIER |= dier;
     t->CR1 |= TIM_CR1_CEN;
 }
 
 void Oscilloscope::stop_timer() noexcept {
     TIM_TypeDef* t = timer_->Instance;
     t->CR1 &= ~TIM_CR1_CEN;
-    t->DIER &= ~(TIM_DIER_CC1DE | TIM_DIER_CC2DE | TIM_DIER_CC3DE | TIM_DIER_CC4DE);
     __DSB();
 }
 
@@ -399,6 +396,12 @@ std::expected<void, ControllerError> Oscilloscope::arm() noexcept {
     }
     memtest_runs_at_arm_ = memtest::progress().runs;
 
+    stop_timer();
+    auto adcs = setup_adcs();
+    if (!adcs) {
+        return adcs;
+    }
+
     auto psram_dma = psram_.psram_dma_begin(&Oscilloscope::burst_done_isr, this);
     if (!psram_dma) {
         os::error("Oscilloscope: PSRAM DMA unavailable: %s\n", psram_dma.error().message().c_str());
@@ -412,31 +415,18 @@ std::expected<void, ControllerError> Oscilloscope::arm() noexcept {
         return std::unexpected(e);
     };
 
-    stop_timer();
-    auto adcs = setup_adcs();
-    if (!adcs) {
-        return fail_arm(adcs.error());
-    }
-    auto dmas = start_stream_dmas();
-    if (!dmas) {
-        return fail_arm(dmas.error());
-    }
     {
         IrqLock irq;
         core_.arm();
         hardware_running_ = true;
     }
-    for (uint32_t s = 0; s < num_streams_; ++s) {
-        if (streams_[s].rank == 1) {
-            HAL_StatusTypeDef st = HAL_ADCEx_InjectedStart(streams_[s].adc);
-            if (st != HAL_OK) {
-                return fail_arm(from_hal_status(st));
-            }
-        }
+    auto streams = start_streams();
+    if (!streams) {
+        return fail_arm(streams.error());
     }
     if (config_.trigger.analog_watchdog &&
         (!config_.trigger.require_full_pretrigger || config_.pre_trigger_samples == 0)) {
-        __HAL_ADC_ENABLE_IT(streams_[config_.trigger.awd_stream].adc, ADC_IT_AWD1);
+        __HAL_ADC_ENABLE_IT(streams_[slots_[config_.trigger.awd_stream].stream].adc, ADC_IT_AWD1);
     }
     start_timer();
     return {};
@@ -478,7 +468,6 @@ void Oscilloscope::release_hardware() noexcept {
         for (uint32_t s = 0; s < num_streams_; ++s) {
             Stream& st = streams_[s];
             if (st.dma) {
-                (void)HAL_DMA_Abort(st.dma);
                 st.dma->XferHalfCpltCallback = nullptr;
                 st.dma->XferCpltCallback = nullptr;
                 st.dma->XferErrorCallback = nullptr;
@@ -492,12 +481,8 @@ void Oscilloscope::release_hardware() noexcept {
     // ADC stop polls with HAL_GetTick timeouts: outside the critical section.
     for (uint32_t s = 0; s < num_streams_; ++s) {
         ADC_HandleTypeDef* adc = streams_[s].adc;
-        if (config_.trigger.analog_watchdog && config_.trigger.awd_stream == s) {
-            __HAL_ADC_DISABLE_IT(adc, ADC_IT_AWD1);
-        }
-        if (streams_[s].rank == 1) {
-            (void)HAL_ADCEx_InjectedStop(adc);
-        }
+        __HAL_ADC_DISABLE_IT(adc, ADC_IT_AWD1);
+        (void)HAL_ADC_Stop_DMA(adc);   // stops the scan, aborts the DMA, disables the ADC
     }
 }
 
@@ -527,7 +512,7 @@ std::expected<ScopeCaptureInfo, ControllerError> Oscilloscope::make_info() const
     const scope::Window w = core_.window();
     ScopeCaptureInfo info{};
     info.trigger_source = static_cast<ScopeTriggerSource>(core_.trigger_source());
-    info.num_channels = num_streams_;
+    info.num_channels = num_channels_;
     info.sample_rate_hz = actual_rate_hz_;
     info.trigger_index = w.trigger;
     info.first_index = w.first;
@@ -575,7 +560,7 @@ std::expected<void, ControllerError> Oscilloscope::read(uint32_t channel, int64_
     if (memtest::busy() || memtest::progress().runs != memtest_runs_at_arm_) {
         return std::unexpected(ControllerError::OscilloscopeBufferEmpty);
     }
-    if (channel >= num_streams_ || !out) {
+    if (channel >= num_channels_ || !out) {
         return std::unexpected(ControllerError::OscilloscopeInvalidChannel);
     }
     const scope::Window w = core_.window();
@@ -583,14 +568,22 @@ std::expected<void, ControllerError> Oscilloscope::read(uint32_t channel, int64_
     if (first < static_cast<int64_t>(w.first) || first + count > static_cast<int64_t>(w.end)) {
         return std::unexpected(ControllerError::OscilloscopeOutOfRange);
     }
+    const Stream& st = streams_[slots_[channel].stream];
+    const uint32_t rank = slots_[channel].rank;
+    const uint32_t frame_bytes = 2u * st.width;
+    const uint32_t chunk_frames = kReadBufferHalfwords / st.width;
     uint64_t index = static_cast<uint64_t>(first);
     while (count > 0) {
-        const uint32_t in_region = static_cast<uint32_t>(index % region_samples_);
-        const uint32_t n = std::min(count, region_samples_ - in_region);
-        const uint32_t address = streams_[channel].psram_base + in_region * 2u;
-        auto r = psram_.psram_read(address, reinterpret_cast<uint8_t*>(out), n * 2u);
+        // Frames are stored interleaved: read whole frames and keep this channel's rank.
+        const uint32_t in_region = static_cast<uint32_t>(index % region_frames_);
+        const uint32_t n = std::min({count, region_frames_ - in_region, chunk_frames});
+        const uint32_t address = st.psram_base + in_region * frame_bytes;
+        auto r = psram_.psram_read(address, reinterpret_cast<uint8_t*>(read_buffer_), n * frame_bytes);
         if (!r) {
             return std::unexpected(from_psram_error(r.error()));
+        }
+        for (uint32_t i = 0; i < n; ++i) {
+            out[i] = read_buffer_[i * st.width + rank];
         }
         out += n;
         index += n;
@@ -612,9 +605,10 @@ int Oscilloscope::stream_of(const DMA_HandleTypeDef* hdma) const noexcept {
     return -1;
 }
 
-// Absolute number of samples the stream's DMA has written.
+// Absolute number of frames the stream's DMA has written (partial frame not counted).
 uint64_t Oscilloscope::position(uint32_t s) const noexcept {
     const Stream& st = streams_[s];
+    const uint32_t ring_halfwords = ring_frames_ * st.width;
     const uint32_t tc_flag = DMA_FLAG_TC1 << (st.dma->ChannelIndex & 0x1Fu);
     uint32_t laps;
     uint32_t remaining;
@@ -624,12 +618,12 @@ uint64_t Oscilloscope::position(uint32_t s) const noexcept {
         tc_pending = (st.dma->DmaBaseAddress->ISR & tc_flag) != 0u;
         remaining = st.dma->Instance->CNDTR;
     } while (laps != st.laps || tc_pending != ((st.dma->DmaBaseAddress->ISR & tc_flag) != 0u));
-    uint64_t pos = static_cast<uint64_t>(laps) * kRing + (kRing - remaining);
+    uint64_t pos = static_cast<uint64_t>(laps) * ring_frames_ + (ring_halfwords - remaining) / st.width;
     if (tc_pending) {
-        pos += kRing;   // wrapped, transfer-complete not yet handled
+        pos += ring_frames_;   // wrapped, transfer-complete not yet handled
     }
     if (pos < core_.produced(s)) {
-        pos += kRing;   // preempted a handler between flag clear and lap update
+        pos += ring_frames_;   // preempted a handler between flag clear and lap update
     }
     return pos;
 }
@@ -675,10 +669,10 @@ void Oscilloscope::on_ring_event_isr(uint32_t s, bool full) noexcept {
     if (full) {
         st.laps = st.laps + 1u;
     }
-    const uint64_t committed = static_cast<uint64_t>(st.laps) * kRing + (full ? 0u : kRing / 2u);
+    const uint64_t committed = static_cast<uint64_t>(st.laps) * ring_frames_ + (full ? 0u : ring_frames_ / 2u);
     // If the DMA is already past the next half, an event was handled too late (or
     // lost): data may have been overwritten unnoticed.
-    if (position(s) >= committed + kRing / 2u) {
+    if (position(s) >= committed + ring_frames_ / 2u) {
         fail_isr(scope::Fault::Overrun);
         return;
     }
@@ -690,9 +684,9 @@ void Oscilloscope::on_ring_event_isr(uint32_t s, bool full) noexcept {
 
     // Analog watchdog: armed only after the pre-trigger holdoff (avoids an interrupt
     // per conversion while the signal is outside the window during holdoff).
-    if (config_.trigger.analog_watchdog && s == config_.trigger.awd_stream &&
+    if (config_.trigger.analog_watchdog && s == slots_[config_.trigger.awd_stream].stream &&
         core_.state() == scope::State::PreTrigger && committed >= config_.pre_trigger_samples) {
-        ADC_HandleTypeDef* adc = streams_[s].adc;
+        ADC_HandleTypeDef* adc = st.adc;
         if ((adc->Instance->IER & ADC_IT_AWD1) == 0u) {
             __HAL_ADC_CLEAR_FLAG(adc, ADC_FLAG_AWD1);
             __HAL_ADC_ENABLE_IT(adc, ADC_IT_AWD1);
@@ -725,8 +719,12 @@ void Oscilloscope::kick_writer_isr() noexcept {
     if (!burst) {
         return;
     }
-    const uint32_t address = streams_[burst->stream].psram_base + burst->region_offset * 2u;
-    auto r = psram_.psram_dma_write(address, &rings_[burst->stream][burst->ring_offset], burst->samples * 2u);
+    const Stream& st = streams_[burst->stream];
+    const uint32_t frame_bytes = 2u * st.width;
+    const uint32_t address = st.psram_base + burst->region_offset * frame_bytes;
+    // Bulk transfer: the driver splits it at the page and tCEM limits and reports once.
+    auto r = psram_.psram_dma_transfer(false, address, &rings_[burst->stream][burst->ring_offset * st.width],
+                                       burst->samples * frame_bytes);
     if (!r) {
         last_psram_error_ = from_psram_error(r.error());
         core_.burst_done(false);
@@ -773,12 +771,12 @@ void Oscilloscope::trigger_from_isr(ScopeTriggerSource source) noexcept {
     if (core_.state() != scope::State::PreTrigger) {
         return;
     }
-    // Trigger instant = number of samples stream 0 has delivered (± interrupt latency).
+    // Trigger instant = number of frames stream 0 has delivered (± interrupt latency).
     (void)core_.trigger(position(0), static_cast<uint8_t>(source));
 }
 
 void Oscilloscope::on_analog_watchdog_isr(ADC_HandleTypeDef* hadc) noexcept {
-    if (!config_.trigger.analog_watchdog || streams_[config_.trigger.awd_stream].adc != hadc) {
+    if (!config_.trigger.analog_watchdog || streams_[slots_[config_.trigger.awd_stream].stream].adc != hadc) {
         return;
     }
     // One interrupt per arming; re-armed from the ring events if still waiting.

@@ -6,7 +6,7 @@ AppletStart.args max_size:64 max_count:16
 AppletStop.applet_name max_size:32
 AppletListResponse.applet_names max_count:16 max_size:32
 AppletListResponse.text max_size:256
-ScopeConfigure.channels max_count:4
+ScopeConfigure.channels max_count:8
 LogMessage.text max_size:128
 DeviceInfo.board max_size:32
 DeviceInfo.firmware max_size:64

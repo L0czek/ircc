@@ -156,9 +156,10 @@ Use it to size the FreeRTOS heap and the thread stacks on real hardware.
 
 ### Capture
 
-`ScopeConfigure{channels[1..4]{adc, input, sampling_time}, sample_rate_hz,
-pre_trigger_samples, post_trigger_samples, trigger}` sets up the injected-conversion
-capture. `trigger` (`ScopeTriggerSettings`) enables any combination of:
+`ScopeConfigure{channels[1..8]{adc, input, sampling_time}, sample_rate_hz,
+pre_trigger_samples, post_trigger_samples, trigger}` sets up the capture: the channels
+of each ADC (at most 4 ADCs) form one regular scan per sample, triggered by TIM8.
+ADC1 input 13 is the OPAMP1 output (AUX_ADC). `trigger` (`ScopeTriggerSettings`) enables any combination of:
 
 - `software` (default true);
 - `analog_watchdog`, with `awd_channel`, `awd_low` and `awd_high`;

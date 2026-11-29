@@ -9,49 +9,47 @@ validates most of this at run time and logs the reason when a setting is wrong:
 ## How the data flows (why the settings matter)
 
 ```
-TIM8 TRGO (update) ──► injected conversion on every ADC used (JEXTSEL = T8_TRGO)
-TIM8 CCn, placed just after that ADC's conversion ends
-      ──► DMA request TIM8_CHn ──► DMA copies ADCx JDRk ──► SRAM ring n (circular)
-SRAM ring half/full interrupts ──► PSRAM writer: QUADSPI indirect-write bursts,
-      data fed by the QUADSPI DMA channel, next burst started from its TC interrupt
+TIM8 TRGO (update) ──► regular scan on every ADC used (EXTSEL = T8_TRGO)
+ADCx DR ──► ADCx DMA request (circular) ──► SRAM ring x: interleaved frames,
+      one halfword per channel of that ADC, in rank order
+SRAM ring half/full interrupts ──► PSRAM writer: bulk QUADSPI indirect writes of
+      whole frames, data fed by the QUADSPI DMA channel, chained from its TC interrupt
+read(): PSRAM frames ──► de-interleave the requested channel
 ```
 
-- Injected conversions have no ADC DMA request (RM0440 21.4.26: DMA serves regular
-  conversions only). The JDR copy is therefore paced by TIM8 compare channels.
-- A DMAMUX request line can drive only one DMA channel (RM0440 13.4.3), so every
-  oscilloscope channel needs its own TIM8 compare channel: **max 4 channels**
-  (TIM8 CH1..CH4). Channel n of `ScopeConfig::channels` uses TIM8 CH(n+1).
-- The ADC regular group stays free for other code; injected conversions preempt it.
+- One stream per ADC: up to **4 ADCs** (`scope::kMaxStreams`) and **8 channels** in
+  total (`kScopeMaxChannels`). The channels of one ADC form its regular sequence in
+  the order they appear in `ScopeConfig::channels`.
+- The regular group of every oscilloscope ADC is reprogrammed at `arm()`: those ADCs
+  are dedicated to the oscilloscope. VSENSE has its own control ADC (ADC2_IN5 on the
+  current board), which the oscilloscope must not use.
+- TIM8 needs no compare channels or DMA requests: TRGO alone starts each scan.
 
 ## Checklist
 
 ### TIM8 (sample clock, `g_board_tim_adc_trgo`)
-- [ ] Trigger output (TRGO): **Update event** (already set).
-- [ ] Channel 1..N (N = number of scope channels): **Output Compare No Output**.
-      Mode, pulse and prescaler/period are set by the firmware at run time.
-- [ ] DMA requests **TIM8_CH1..TIM8_CHN**, one per channel:
+- [ ] Trigger output (TRGO): **Update event**. Prescaler/period are set at run time.
+- [ ] No TIM8 channel DMA requests (they were needed by the old injected design).
+
+### ADCs used by the oscilloscope (ADC1, ADC3 today)
+- [ ] Regular conversion external trigger: **Timer 8 Trigger Out event (T8_TRGO)**,
+      rising edge. Scan mode, sequence length, channels, ranks and sampling times are
+      reprogrammed by the firmware from the `scope config` request.
+- [ ] **DMA request per ADC** (`ADCx`), checked by `configure()`:
   - Direction: Peripheral to Memory
   - Mode: **Circular**
   - Peripheral increment: off, Memory increment: on
-  - Data width: Peripheral **Word** (or Half Word), Memory **Half Word**
+  - Data width: Peripheral Half Word (or Word), Memory **Half Word**
   - Priority: High
-- [ ] The DMA channel interrupts enabled (CubeMX does this by default).
-
-### ADCs used by the oscilloscope (ADC1..ADC5)
-- [ ] Injected conversion external trigger: **Timer 8 Trigger Out event (T8_TRGO)**,
-      rising edge (already set on ADC1-3). The channel list, ranks and sampling
-      times are programmed by the firmware.
-- [ ] Max 4 scope channels per ADC (injected sequence length).
-- [ ] Multimode: independent (current setting).
-- [ ] Remove the ADC1/ADC2/ADC3 DMA requests that were added for the scope: they serve
-      the regular group only and are never fired by injected conversions. Keep them only
-      if some other code uses regular-group DMA.
+- [ ] DMA Continuous Requests: Enabled (the firmware sets it anyway).
+- [ ] Multimode: independent.
 - [ ] For the analog watchdog trigger: **ADC global interrupt** enabled
       (`ADC1_2_IRQn`, `ADC3_IRQn`, ...).
-- Sampling time vs rate: the ADC clock is HCLK/4 = 42.5 MHz. A channel needs
-  sampling time + 12.5 ADC cycles; a sample rate too high for the chosen sampling
-  times is rejected by `configure()` with a log message. 2.5-cycle sampling (2.8 Msps)
-  needs a low-impedance source.
+- [ ] AUX_ADC through OPAMP1 (follower, output internal) appears as ADC1 input 13
+      (VOPAMP1); the firmware starts OPAMP1 at boot.
+- Sampling time vs rate: a whole scan (sum of sampling time + 12.5 cycles of each
+  channel of that ADC, plus trigger latency) must fit in one sample period; a rate too
+  high is rejected by `configure()` with a log message.
 
 ### QUADSPI (2x APS6404L, dual-flash)
 - [ ] Dual-flash: enabled (already set).
@@ -68,11 +66,11 @@ SRAM ring half/full interrupts ──► PSRAM writer: QUADSPI indirect-write bu
 - [ ] **Sample Shifting: None.** Half-cycle samples a full clock after the APS6404L
       drives data (falling edge), so at 56 MHz every read comes back one nibble ahead
       and `psram_init()` fails with VerifyFailed (measured on hardware, 2026-11-28).
-- [ ] QUADSPI DMA request (already added on DMA1 Channel 8):
+- [ ] QUADSPI DMA request (DMA2 Channel 1 today):
   - Direction: Memory to Peripheral, Mode: Normal, Priority: **Very High**
   - Data width: any - the driver reprograms the channel to word/word per burst.
   - Preferably on **DMA2**, so the PSRAM stream does not share a DMA controller with
-    the TIM8 sample DMAs.
+    the ADC sample DMAs.
 - [ ] Its DMA channel interrupt enabled (CubeMX default). The QUADSPI global
       interrupt is not needed.
 
@@ -84,9 +82,9 @@ SRAM ring half/full interrupts ──► PSRAM writer: QUADSPI indirect-write bu
   from the HRTIM callback and set `ScopeTriggerConfig::external = true`.
 
 ### NVIC priorities
-- [ ] All oscilloscope DMA channels (TIM8_CHx and QUADSPI) at the **same priority**:
+- [ ] All oscilloscope DMA channels (ADCx and QUADSPI) at the **same priority**:
       their handlers share state without locking and must not preempt each other.
-      (Today all DMA1 channels are at 5, which satisfies this.)
+      (Today DMA1 Ch5/Ch7 (ADC3/ADC1) and DMA2 Ch1 (QUADSPI) are all at 5.)
 - [ ] ADC global and COMP EXTI interrupts (trigger sources) at the same or a lower
       priority than those DMA channels.
 - [ ] Keep the converter control interrupts above all of these.

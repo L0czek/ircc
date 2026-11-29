@@ -373,6 +373,8 @@ int main(void)
   MX_TIM8_Init();
   MX_OPAMP1_Init();
   /* USER CODE BEGIN 2 */
+  /* OPAMP1 follower: AUX_ADC (PA7) -> ADC1 VOPAMP1 for the oscilloscope */
+  HAL_OPAMP_Start(&hopamp1);
   /* USB-PD port settings (DRP toggling, Rp, swaps) overriding the generated DPM_Settings:
      CAD_Init inside MX_USBPD_Init reads them once */
   usbpd_port_early_init();

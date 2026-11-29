@@ -239,7 +239,7 @@ void ScopeService::configure(const ScopeConfigure& req, Response& resp) noexcept
         return;
     }
     ScopeConfig cfg{};
-    if (req.channels_count == 0 || req.channels_count > scope::kMaxStreams) {
+    if (req.channels_count == 0 || req.channels_count > kScopeMaxChannels) {
         set_error(resp, ControllerError::OscilloscopeInvalidChannel);
         return;
     }
@@ -252,7 +252,9 @@ void ScopeService::configure(const ScopeConfigure& req, Response& resp) noexcept
             return;
         }
         cfg.channels[i].adc = adc;
-        cfg.channels[i].channel = __LL_ADC_DECIMAL_NB_TO_CHANNEL(c.input);
+        // ADC1 input 13 is the OPAMP1 output (internal path)
+        cfg.channels[i].channel = (adc->Instance == ADC1 && c.input == 13) ? ADC_CHANNEL_VOPAMP1
+                                                                            : __LL_ADC_DECIMAL_NB_TO_CHANNEL(c.input);
         cfg.channels[i].sampling_time = kSamplingTimes[st];
     }
     cfg.num_channels = req.channels_count;
@@ -394,7 +396,7 @@ void ScopeService::run_job(const Job& job) noexcept {
     for (uint32_t b = 0; b < blocks && error == ControllerError::HAL_OK && !cancelled; ++b) {
         const uint32_t offset = b * k;
         const uint32_t n = std::min(k, job.count - offset);
-        for (uint32_t ch = 0; ch < scope::kMaxStreams; ++ch) {
+        for (uint32_t ch = 0; ch < kScopeMaxChannels; ++ch) {
             if ((job.channel_mask & (1u << ch)) == 0) {
                 continue;
             }
