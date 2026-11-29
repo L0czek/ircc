@@ -15,7 +15,9 @@ using namespace tuifmt;
 
 namespace {
 
-const Color kSeriesColors[] = {Color::Cyan, Color::Yellow, Color::Magenta, Color::Green};
+const Color kSeriesColors[] = {Color::Cyan, Color::Yellow, Color::Magenta, Color::Green,
+                               Color::Red, Color::Blue, Color::White, Color::GrayLight};
+constexpr size_t kNumSeriesColors = std::size(kSeriesColors);
 
 Element row(const std::string &s) {
     return text(" " + s);
@@ -711,7 +713,7 @@ Element Tui::scope_plot(std::shared_ptr<const ScopeClient::Capture> cap) {
         }
         for (size_t k = 0; k < channels.size(); ++k) {
             const int ch = channels[k];
-            const Color col = kSeriesColors[k % 4];
+            const Color col = kSeriesColors[k % kNumSeriesColors];
             const auto &s = cap->samples[ch];
             const auto &have = cap->have[ch];
             if (length <= static_cast<uint64_t>(w)) {
@@ -811,7 +813,7 @@ Element Tui::render_scope(const Connector::StateSnapshot &state) {
             if (sc && ch < sc->channels_count) {
                 label += std::format("  ADC{} IN{}", sc->channels[ch].adc, sc->channels[ch].input);
             }
-            side.push_back(row(label) | color(kSeriesColors[k++ % 4]));
+            side.push_back(row(label) | color(kSeriesColors[k++ % kNumSeriesColors]));
         }
         side.push_back(row(std::format("{} samples/ch", cap->count)) | dim);
         if (!cap->error.empty()) side.push_back(row(cap->error) | color(Color::Red));

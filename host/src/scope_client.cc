@@ -18,8 +18,8 @@ bool ScopeClient::read(uint32_t channel_mask, int64_t start, uint32_t count, uin
         error = "a scope read is already running";
         return false;
     }
-    if (channel_mask == 0 || channel_mask > 0xFu || count == 0) {
-        error = "need a channel mask (1..0xF) and a sample count";
+    if (channel_mask == 0 || channel_mask > 0xFFu || count == 0) {
+        error = "need a channel mask (1..0xFF) and a sample count";
         return false;
     }
     capture_ = Capture{};

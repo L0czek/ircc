@@ -36,8 +36,8 @@ bool parse_scope_config(const std::vector<std::string> &args, ScopeConfigure &c,
         if (key == "ch" || (key.size() == 3 && key.starts_with("ch") && std::isdigit(key[2]))) {
             // ch=<adc>:<input>[:<sampling_time 0..7>]
             const auto parts = split(value, ':');
-            if (c.channels_count >= 4 || parts.size() < 2 || parts.size() > 3) {
-                return fail(error, "ch=<adc>:<input>[:<smp 0..7>], at most 4 channels");
+            if (c.channels_count >= 8 || parts.size() < 2 || parts.size() > 3) {
+                return fail(error, "ch=<adc>:<input>[:<smp 0..7>], at most 8 channels");
             }
             auto &ch = c.channels[c.channels_count];
             const auto adc = parse_number<uint32_t>(parts[0]);

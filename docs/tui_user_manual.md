@@ -247,7 +247,8 @@ Failures are shown in red in the message strip with the controller error, e.g.
 
 ## Oscilloscope workflow
 
-The oscilloscope samples up to four ADC inputs (injected conversions), streams them into
+The oscilloscope samples up to eight ADC inputs on up to four ADCs (one regular scan per
+ADC and sample), streams them into
 PSRAM and keeps a pre-trigger history. A capture is read back afterwards.
 
 ```
@@ -262,7 +263,7 @@ scope read file=run1.csv
 
 | Option | Meaning |
 |---|---|
-| `ch=<adc>:<input>[:<smp>]` | One channel per option, in order (channel 0, 1, …), at most 4. `adc` is 1..5, `input` the ADC input number, `smp` the sampling time index 0..7 = 2.5, 6.5, 12.5, 24.5, 47.5, 92.5, 247.5, 640.5 ADC cycles |
+| `ch=<adc>:<input>[:<smp>]` | One channel per option, in order (channel 0, 1, …), at most 8 on at most 4 ADCs (ADC1 input 13 = OPAMP1 output, AUX_ADC). `adc` is 1..5, `input` the ADC input number, `smp` the sampling time index 0..7 = 2.5, 6.5, 12.5, 24.5, 47.5, 92.5, 247.5, 640.5 ADC cycles |
 | `rate=<Hz>` | Sample rate per channel |
 | `pre=<n>` / `post=<n>` | Samples kept before and recorded after the trigger |
 | `trig=sw,awd,comp<N>,ext` | Accepted trigger sources (any combination); without `trig` only software triggers are accepted |
@@ -309,7 +310,7 @@ Requests outside these limits are rejected before anything is written to the har
 | Battery voltage to source (`vbatmin`) | 9 – 17 V |
 | Output voltage (`v`) | TPS55289 range set by its feedback divider |
 | Output current limit (`ilim`) | `ilim × rsense` ≤ 63.5 mV |
-| Scope channels | 1 – 4 |
+| Scope channels | 1 – 8 (at most 4 ADCs) |
 | Aux baud rate | up to f<sub>USART</sub>/8 |
 
 ## Hardware emulator
