@@ -174,8 +174,8 @@ DAC_channel_t g_board_fb_ocd2_comp_v = {
 ADC_channel_t g_board_aux_adc_read_v = {
     .ADCx = &hadc2, .channel = ADC_CHANNEL_4
 };
-ADC_channel_t g_board_dac_aux_read_back_v = {
-    .ADCx = &hadc2, .channel = ADC_CHANNEL_5
+ADC_channel_t g_board_dac_aux_read_back_v = {   /* DAC_OUT PA2 = ADC1_IN3 */
+    .ADCx = &hadc1, .channel = ADC_CHANNEL_3
 };
 
 
@@ -186,8 +186,8 @@ ADC_channel_t g_board_fb_ocd2_read_v = {
     .ADCx = &hadc3, .channel = ADC_CHANNEL_9
 };
 
-ADC_channel_t g_board_vsense_read_v = {
-    .ADCx = &hadc3, .channel = ADC_CHANNEL_3
+ADC_channel_t g_board_vsense_read_v = {   /* VSENSE PC4 = ADC2_IN5 (dedicated control ADC) */
+    .ADCx = &hadc2, .channel = ADC_CHANNEL_5
 };
 
 DAC_channel_t g_board_isense_comp_v[4] = {
