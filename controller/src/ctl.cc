@@ -153,6 +153,15 @@ extern "C" void controller_system_init(void) {
         os::error("Failed to initialize charger\n");
     }
 
+#if defined(resonant_converter_controller)
+    // VOUT_ENABLE (PC15) -> TPS55289 EN/UVLO. Below 0.4 V the IC is in shutdown and does
+    // not answer on I2C; above the 1.23 V UVLO threshold I2C is active (datasheet 7.3.5,
+    // 7.3.7). The output stays off until the OE bit is set (MODE reg 06h resets to OE = 0),
+    // so EN can be high from boot. Give the internal VCC LDO a few ms before probing.
+    HAL_GPIO_WritePin(g_board_vout_enable.GPIOx, g_board_vout_enable.pin, GPIO_PIN_SET);
+    osDelay(5);
+#endif
+
     // Initialize output voltage regulator with I2C handle from board config
     static OutputVoltageRegulator output_voltage_regulator_instance(g_board_i2c_internal);
     output_voltage_regulator = &output_voltage_regulator_instance;

@@ -34,7 +34,8 @@ bool vout_en_pin_high() {
 } // namespace
 
 OutputVoltageRegulator::OutputVoltageRegulator(I2C_HandleTypeDef* hi2c)
-    : driver_(hi2c),
+    // U2 MODE (pin 2) is tied to GND: I2C target address 0x75 (datasheet Table 7-2)
+    : driver_(hi2c, TPS55289_ADDRESS_MODE_LOW),
       update_sem_(1, 0, nullptr),
       last_update_ms_(0)
 {
