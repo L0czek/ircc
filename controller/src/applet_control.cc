@@ -107,12 +107,38 @@ std::expected<AppletParamCommand, AppletParamError> AppletParamCommand::parse(co
     }
     AppletParamCommand cmd;
     const char* verb = args[0];
+    // "@N": list from index N (the reply to a truncated list says where to continue)
+    auto parse_first = [&](size_t arg) -> bool {
+        if (argc <= arg || args[arg][0] != '@') {
+            return false;
+        }
+        char* end = nullptr;
+        const unsigned long n = std::strtoul(args[arg] + 1, &end, 10);
+        if (end == args[arg] + 1 || *end != '\0') {
+            return false;
+        }
+        cmd.first = n;
+        return true;
+    };
     if (std::strcmp(verb, "params") == 0) {
         cmd.verb = Verb::Params;
+        if (argc > 1 && !parse_first(1)) {
+            return std::unexpected(AppletParamError{Kind::BadValue, args[1]});
+        }
+        return cmd;
+    }
+    if (std::strcmp(verb, "read") == 0) {
+        cmd.verb = Verb::Read;
+        if (argc > 1 && !parse_first(1)) {
+            return std::unexpected(AppletParamError{Kind::BadValue, args[1]});
+        }
         return cmd;
     }
     if (std::strcmp(verb, "get") == 0) {
         cmd.verb = Verb::Get;
+        if (argc > 1 && parse_first(1)) {
+            return cmd;
+        }
         if (argc > 1) {
             cmd.param = applet.find_param(args[1]);
             if (cmd.param < 0) {
@@ -153,15 +179,21 @@ AppletParamText::AppletParamText(char* out, size_t capacity) noexcept : out_(out
 void AppletParamText::write_reply(const AppletControl& applet, const AppletParamCommand& cmd) noexcept {
     switch (cmd.verb) {
         case AppletParamCommand::Verb::Params:
-            write_param_list(applet);
+            write_param_list(applet, cmd.first);
             break;
         case AppletParamCommand::Verb::Get:
-            for (size_t i = 0; i < applet.params().size(); ++i) {
-                if (cmd.param < 0 || static_cast<size_t>(cmd.param) == i) {
+            if (cmd.param >= 0) {
+                write_value_line(applet, static_cast<size_t>(cmd.param));
+                append("\n");
+            } else {
+                write_lines(cmd.first, applet.params().size(), [&](size_t i) {
                     write_value_line(applet, i);
                     append("\n");
-                }
+                });
             }
+            break;
+        case AppletParamCommand::Verb::Read:
+            write_readouts(applet, cmd.first);
             break;
         case AppletParamCommand::Verb::Set:
             write_value_line(applet, static_cast<size_t>(cmd.param));   // the value as applied
@@ -183,13 +215,49 @@ void AppletParamText::write_set_error(const AppletControl& applet, const AppletP
     append("%s: %s", applet.params()[static_cast<size_t>(cmd.param)].key, applet_error_text(error));
 }
 
-void AppletParamText::write_param_list(const AppletControl& applet) noexcept {
+template <typename F>
+void AppletParamText::write_lines(size_t first, size_t count, F&& line) noexcept {
+    constexpr size_t kMoreReserve = 16;   // "more: @NNN" always fits after the last line
+    for (size_t i = first; i < count; ++i) {
+        const size_t before = length_;
+        line(i);
+        if (length_ + kMoreReserve >= capacity_ && (i + 1 < count || length_ >= capacity_)) {
+            // Keep this line only if the "more" note still fits behind it
+            if (length_ + kMoreReserve > capacity_) {
+                length_ = before;
+                out_[length_] = '\0';
+                append("more: @%u", static_cast<unsigned>(i));
+            } else {
+                append("more: @%u", static_cast<unsigned>(i + 1));
+            }
+            return;
+        }
+    }
+}
+
+void AppletParamText::write_readouts(const AppletControl& applet, size_t first) noexcept {
+    const auto list = applet.readouts();
+    if (list.empty()) {
+        append("no readouts");
+        return;
+    }
+    write_lines(first, list.size(), [&](size_t i) {
+        const ReadoutDesc& d = list[i];
+        append("%s=%.*f%s\n", d.label, static_cast<int>(d.decimals), static_cast<double>(applet.readout(i)), d.unit);
+    });
+    if (const char* fault = applet.fault_text(); fault && length_ + 8 < capacity_) {
+        append("fault: %s\n", fault);
+    }
+}
+
+void AppletParamText::write_param_list(const AppletControl& applet, size_t first) noexcept {
     const auto params = applet.params();
     if (params.empty()) {
         append("no parameters");
         return;
     }
-    for (const auto& d : params) {
+    write_lines(first, params.size(), [&](size_t i) {
+        const ParamDesc& d = params[i];
         const char* live = (d.flags & kParamLive) ? " live" : "";
         switch (d.type) {
             case ParamType::Number:
@@ -207,7 +275,7 @@ void AppletParamText::write_param_list(const AppletControl& applet) noexcept {
                 append("\n");
                 break;
         }
-    }
+    });
 }
 
 void AppletParamText::write_value_line(const AppletControl& applet, size_t param) noexcept {

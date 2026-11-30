@@ -344,6 +344,7 @@ class AppletControl {
   - `applet_command <name> params`
   - `applet_command <name> get [key]`
   - `applet_command <name> set <key> <value>`
+  - `applet_command <name> read` (readouts; `params`, `get` and `read` take `@N` to continue a list that ended with `more: @N`)
 - `applet_start <name> [args]` now runs `configure(args)` (if any args) and then **starts**
   the applet, the same as the host emulator already did.
 - aux-pwm:

@@ -110,7 +110,9 @@ protected:
 std::expected<float, AppletError> check_param(const ParamDesc& desc, float value) noexcept;
 
 // ---------------------------------------------------------------------------------------
-// Generic parameter commands: `applet_command <name> params | get [key] | set <key> <value>`
+// Generic parameter commands:
+//   `applet_command <name> params [@N] | get [key | @N] | set <key> <value> | read`
+// A list that does not fit the reply ends with "more: @N"; ask again from index N.
 //
 // Three separate steps, so that only the caller ever acts on an applet:
 //   1. AppletParamCommand::parse()  text -> command                 (no side effects)
@@ -133,9 +135,10 @@ struct AppletParamError {
 
 /** @brief A parsed parameter command (no side effects) */
 struct AppletParamCommand {
-    enum class Verb : uint8_t { Params, Get, Set };
+    enum class Verb : uint8_t { Params, Get, Set, Read };
     Verb verb = Verb::Params;
     int param = -1;        // Get: one parameter (-1 = all); Set: the parameter to change
+    size_t first = 0;      // Params / Get all / Read: first index listed (@N)
     float value = 0.0f;    // Set: the parsed value (range checked by the setter)
 
     /** @brief args[0] is the verb, then its arguments */
@@ -159,7 +162,11 @@ public:
     void write_set_error(const AppletControl& applet, const AppletParamCommand& cmd, AppletError error) noexcept;
 
 private:
-    void write_param_list(const AppletControl& applet) noexcept;           // "freq 1..1000000Hz live\n"
+    void write_param_list(const AppletControl& applet, size_t first) noexcept;   // "freq 1..1000000Hz live\n"
+    void write_readouts(const AppletControl& applet, size_t first) noexcept;     // "Vout=12.000V\n"
+    /** @brief Line-by-line list: stops before the line that would not fit, then "more: @N" */
+    template <typename F>
+    void write_lines(size_t first, size_t count, F&& line) noexcept;
     void write_value_line(const AppletControl& applet, size_t param) noexcept;   // "freq=1000Hz"
     void write_value(const ParamDesc& desc, float value) noexcept;         // "1000Hz", "on", "Burst"
     __attribute__((format(printf, 2, 3))) void append(const char* fmt, ...) noexcept;

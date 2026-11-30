@@ -73,7 +73,7 @@ means success. `error` is the first `ControllerErrorCode` the command hit.
 | `set_charger_config` (3) | `system_status` | optional fields: charge V/I limits, input current cap / VINDPM floor, `dock_input_current_limit`, `input_source`, `enabled` (see below) |
 | `set_output_regulator_config` (4) | `system_status` | optional fields: `output_voltage`, `output_current_limit`, `sense_resistor_ohms`, `enabled`; absent fields keep their value; enable is applied after the setpoints |
 | `set_dac_config` (5) | — | `UNSUPPORTED_COMMAND` (DAC controller removed) |
-| `applet_start/stop/command/list` (6–9) | `applet_status` / `applet_list_response` | one applet runs at a time. `applet_start` with `args` calls the applet's `configure()` first. `applet_command <name> params \| get [key] \| set <key> <value>` work from the applet's parameter declarations; other commands go to the applet |
+| `applet_start/stop/command/list` (6–9) | `applet_status` / `applet_list_response` | one applet runs at a time. `applet_start` with `args` calls the applet's `configure()` first. `applet_command <name> params [@N] \| get [key \| @N] \| set <key> <value> \| read [@N]` work from the applet's parameter and readout declarations (a list that does not fit the 256-byte text ends with `more: @N`; repeat from index N); other commands go to the applet |
 | `scope_configure` (10) | `scope_status` | see below |
 | `scope_arm` (11), `scope_force_trigger` (12), `scope_stop` (13), `scope_get_status` (14) | `scope_status` | |
 | `scope_read` (15) | `scope_read_started` | then DATA frames and a `scope_read_complete` EVENT |
