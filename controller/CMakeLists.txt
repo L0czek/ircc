@@ -16,6 +16,7 @@ add_library(ctl
     src/memtest.cc
     src/i2c_bus.cc
     src/charger.cc
+    src/battery_test.cc
     src/output_voltage_regulator.cc
     src/dac.cc
     src/scope_capture_core.cc

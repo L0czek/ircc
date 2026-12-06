@@ -84,6 +84,7 @@ means success. `error` is the first `ControllerErrorCode` the command hit.
 | `set_usb_pd_config` (20) | `system_status` | USB-C: `source_enabled`, `max_sink_voltage` (5–20 V), `max_sink_current` (0.5–3 A), `source_min_battery_voltage` (9–17 V); absent fields keep their value; a changed sink limit renegotiates |
 | `usb_pd_renegotiate` (21) | `system_status` | sink: ask for the Source_Capabilities again (`hard_reset` = send a Hard Reset) |
 | `power_off` (22) | `system_status` | `SOFT`: stop the applets and turn VOUT off. `SHIP`: soft stop, then ship mode once USB-C and the dock are unplugged. `CANCEL`: abandon it. Progress is in `system_status.power_off` ([lcd_ui.md](lcd_ui.md) §3.7) |
+| `battery_test` (24) | `system_status` | Pack resistance from a charge current step: 5 s baseline in fast charge (CC, IBAT ≥ 0.1 A), then charging off for `settle_s` (5–300 s, default 30); charging is switched back on afterwards. `cancel` aborts. `INVALID_STATE` while one runs. Progress and result (`r_fast` after ~1 s, `r_settled`) in `system_status.battery_test`; a passed test sets the pack resistance of the level estimate ([lcd_ui.md](lcd_ui.md) "Battery level") |
 
 `ChargerStatus.status_flags` and `fault_flags` carry the raw BQ25792 status registers
 (REG1B, REG1D, REG1E, REG1F and REG20, REG21; the bit map is in `protocol.proto`). They

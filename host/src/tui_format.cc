@@ -35,6 +35,19 @@ const char* input_mode_key(ChargerInputSource s) {
     }
 }
 
+const char* battery_test_error_name(BatteryTestError e) {
+    switch (e) {
+        case BatteryTestError_BATTERY_TEST_NOT_CHARGING: return "not in fast charge (CC) with IBAT >= 0.1 A";
+        case BatteryTestError_BATTERY_TEST_INPUT_LOST:   return "input power or battery lost";
+        case BatteryTestError_BATTERY_TEST_FAULT:        return "charger fault";
+        case BatteryTestError_BATTERY_TEST_UNSTABLE:     return "charge current not stable during the baseline";
+        case BatteryTestError_BATTERY_TEST_CANCELLED:    return "cancelled";
+        case BatteryTestError_BATTERY_TEST_I2C:          return "charger access failed";
+        case BatteryTestError_BATTERY_TEST_NO_STEP:      return "current step too small";
+        default:                                         return "unknown";
+    }
+}
+
 const char* power_off_state_name(PowerOffState s) {
     switch (s) {
         case PowerOffState_POWER_OFF_WAIT_SOURCES: return "unplug all power";

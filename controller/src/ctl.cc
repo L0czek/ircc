@@ -28,6 +28,7 @@
 MessageHandler message_handler;
 static Diagnostics diagnostics;
 Charger* charger = nullptr;
+BatteryTest* battery_test = nullptr;
 OutputVoltageRegulator* output_voltage_regulator = nullptr;
 
 #if defined(resonant_converter_controller) && defined(OSCILLOSCOPE_SUPPORTED)
@@ -74,15 +75,27 @@ static void start_host_links() {
 }
 
 // Errors are logged (rate limited) inside service(); the loop just keeps going.
+// The battery resistance test runs here too (it owns the charger while it runs) and asks
+// for shorter steps (100-200 ms) while a test is active.
 static void power_service(uint32_t period_ms) {
+    uint32_t last_service = HAL_GetTick() - period_ms;
     for (;;) {
-        if (charger) {
-            (void)charger->service();
+        const uint32_t now = HAL_GetTick();
+        if (now - last_service >= period_ms) {
+            last_service = now;
+            if (charger) {
+                (void)charger->service();
+            }
+            if (output_voltage_regulator) {
+                (void)output_voltage_regulator->service();
+            }
         }
-        if (output_voltage_regulator) {
-            (void)output_voltage_regulator->service();
+        uint32_t wait = period_ms;
+        if (battery_test) {
+            const uint32_t w = battery_test->step(HAL_GetTick());
+            wait = w < wait ? w : wait;
         }
-        osDelay(period_ms);
+        osDelay(wait);
     }
 }
 
@@ -152,6 +165,8 @@ extern "C" void controller_system_init(void) {
     if (!charger->initialize()) {
         os::error("Failed to initialize charger\n");
     }
+    static BatteryTest battery_test_instance(charger_instance);
+    battery_test = &battery_test_instance;
 
 #if defined(resonant_converter_controller)
     // VOUT_ENABLE (PC15) -> TPS55289 EN/UVLO. Below 0.4 V the IC is in shutdown and does

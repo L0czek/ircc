@@ -337,6 +337,58 @@ message SystemStatus {
 
     // Present once the boot-time PSRAM test has started (running, then its result)
     optional PsramTestStatus psram_test = 13;
+
+    // Present once a battery resistance measurement has been requested (running, then its result)
+    optional BatteryTestStatus battery_test = 14;
+}
+
+// =============================================================================
+// Battery resistance measurement (controller/src/battery_test.cc)
+//
+// Apparent pack resistance R = dV / dI from a charge current step: the battery charges
+// in CC (fast charge), charging is switched off (EN_CHG = 0), and VBAT relaxes. Two
+// values: r_fast after ~1 s (ohmic + fast polarisation) and r_settled after settle_s
+// (what the level estimate in battery_soc.hpp uses). Charging is switched back on at
+// the end, also on failure or cancel. Answered with system_status + result: SUCCESS when
+// started or cancelled, INVALID_STATE while a test runs (start) or without a charger.
+// =============================================================================
+message BatteryTestRequest {
+    optional bool cancel = 1;
+    optional uint32 settle_s = 2;        // relax time, 5..300 s (default 30)
+}
+
+enum BatteryTestPhase {
+    BATTERY_TEST_IDLE = 0;
+    BATTERY_TEST_BASELINE = 1;           // charging: averaging VBAT / IBAT
+    BATTERY_TEST_RELAX = 2;              // charging off: VBAT relaxing
+    BATTERY_TEST_DONE = 3;
+    BATTERY_TEST_FAILED = 4;
+}
+
+enum BatteryTestError {
+    BATTERY_TEST_OK = 0;
+    BATTERY_TEST_NOT_CHARGING = 1;       // needs fast (CC) charge with IBAT >= 0.1 A
+    BATTERY_TEST_INPUT_LOST = 2;         // input power or battery gone during the test
+    BATTERY_TEST_FAULT = 3;              // charger fault
+    BATTERY_TEST_UNSTABLE = 4;           // charge current changed during the baseline
+    BATTERY_TEST_CANCELLED = 5;
+    BATTERY_TEST_I2C = 6;                // charger not readable / EN_CHG write failed
+    BATTERY_TEST_NO_STEP = 7;            // current step too small to divide by
+}
+
+message BatteryTestStatus {
+    required BatteryTestPhase phase = 1;
+    required uint32 elapsed_ms = 2;
+    required uint32 total_ms = 3;        // expected duration
+    optional BatteryTestError error = 4;
+    optional float vbat_charging = 5;    // V, baseline averages
+    optional float ibat_charging = 6;    // A
+    optional float vbat_fast = 7;        // V, fast_ms after charging stopped
+    optional uint32 fast_ms = 8;
+    optional float vbat_settled = 9;     // V, average over the end of the relax time
+    optional float ibat_settled = 10;    // A
+    optional float r_fast = 11;          // Ohm
+    optional float r_settled = 12;       // Ohm
 }
 
 // Answered with system_status + result: SUCCESS when the test was started,
@@ -694,6 +746,9 @@ message Request {
 
     // Rerun the PSRAM training + full test (destroys the PSRAM content, ~30-80 s)
     PsramTestRequest psram_test = 23;
+
+    // Battery resistance measurement (start / cancel); progress: SystemStatus.battery_test
+    BatteryTestRequest battery_test = 24;
   }
 }
 

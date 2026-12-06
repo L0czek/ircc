@@ -1,6 +1,7 @@
 #ifndef __TUI_HPP__
 #define __TUI_HPP__
 
+#include "battery_soc.hpp"
 #include "cli.hpp"
 #include "connector.hpp"
 #include "periodic_task.hpp"
@@ -68,8 +69,10 @@ private:
     std::optional<DeviceInfo> device_info;
     std::vector<std::string> applet_names;       // from the last applet list
     PowerOffState last_power_off{PowerOffState_POWER_OFF_IDLE};   // logged on change (io thread)
+    BatteryTestPhase last_battery_test{BatteryTestPhase_BATTERY_TEST_IDLE};   // logged on change (io thread)
     std::optional<ScopeConfigure> scope_config;  // last configuration sent (forms, display)
     std::array<TrendSeries, kTrendCount> trends;
+    battery::Estimator battery_est;              // level for the charger panel (status thread)
     static constexpr size_t kMaxMessages = 2000;
     static constexpr size_t kMaxDeviceLog = 2000;
 
@@ -184,6 +187,7 @@ private:
     void handle_applet(const std::string &verb, const std::vector<std::string> &args) noexcept;
     void handle_shutdown(const std::vector<std::string> &args) noexcept;
     void handle_psram(const std::vector<std::string> &args) noexcept;
+    void handle_battery(const std::vector<std::string> &args) noexcept;
     void handle_emulator(const std::vector<std::string> &args) noexcept;
     ftxui::Element power_off_banner(const Connector::StateSnapshot &state) const;
     // Boot-time PSRAM test (SystemStatus.psram_test): banner on every tab while it runs and

@@ -11,6 +11,7 @@
 //       shot <name>                save <out_dir>/<name>.png
 //       set <thing> <value>        fake backend: charger_fault 0/1, vout_fault 0/1, host 0/1,
 //                                  usb sink|source|none, dock 0/1,
+//                                  phase auto|off|fast|taper|done (charge state),
 //                                  psram_phase <PsramTestPhase>, psram_permille <0..1000>
 #include "ssd1327.hpp"
 #include "ssd1327_emulator.hpp"
@@ -193,6 +194,7 @@ public:
     bool dock = false;
     int usb = 1;   // 0 none, 1 sink, 2 source
     int psram_phase = 0;          // PsramTestPhase, 0 = no test
+    int charge_phase = -1;        // ChargeStatus override, -1 = fast while plugged in
     uint32_t psram_permille = 0;
 
     bool execute(const Request& req, Response& resp) noexcept override {
@@ -379,6 +381,9 @@ private:
         s.charger.plugged_in = dock || usb == 1;
         s.charger.charge_status = chg_on && s.charger.plugged_in ? ChargeStatus_CHARGE_STATUS_FAST_CHARGE
                                                                  : ChargeStatus_CHARGE_STATUS_NOT_CHARGING;
+        if (charge_phase >= 0) {
+            s.charger.charge_status = static_cast<ChargeStatus>(charge_phase);
+        }
         s.charger.battery_present = true;
         s.charger.fault_present = charger_fault;
         s.charger.has_fault_flags = true;
@@ -392,6 +397,18 @@ private:
         m.vbat_voltage = 15.62f + 0.05f * std::sin(t / 7.0f);
         m.has_ibat_current = true;
         m.ibat_current = s.charger.plugged_in && chg_on ? 1.20f + 0.15f * std::sin(t / 3.0f) : -0.42f;
+        switch (s.charger.charge_status) {
+            case ChargeStatus_CHARGE_STATUS_TAPER_CHARGE:   // CV at VREG, current half way down
+                m.vbat_voltage = vreg;
+                m.ibat_current = 0.5f * (ichg + 0.2f);
+                break;
+            case ChargeStatus_CHARGE_STATUS_CHARGE_DONE:
+                m.vbat_voltage = vreg - 0.05f;
+                m.ibat_current = 0.0f;
+                break;
+            default:
+                break;
+        }
         m.vbus_voltage = dock ? 19.8f : (usb == 1 ? 19.92f : 0.0f);
         m.ibus_current = s.charger.plugged_in ? 1.05f + 0.1f * std::sin(t / 2.0f) : 0.0f;
         m.vsys_voltage = 15.8f;
@@ -801,6 +818,16 @@ void run_script(Sim& sim, std::istream& in) {
             else if (a == "dock") be.dock = b == "1";
             else if (a == "usb") be.usb = b == "sink" ? 1 : (b == "source" ? 2 : 0);
             else if (a == "psram_phase") be.psram_phase = std::stoi(b);
+            else if (a == "phase") {
+                static const std::pair<const char*, int> kPhases[] = {
+                    {"auto", -1}, {"off", ChargeStatus_CHARGE_STATUS_NOT_CHARGING},
+                    {"fast", ChargeStatus_CHARGE_STATUS_FAST_CHARGE}, {"taper", ChargeStatus_CHARGE_STATUS_TAPER_CHARGE},
+                    {"done", ChargeStatus_CHARGE_STATUS_CHARGE_DONE},
+                };
+                for (const auto& [name, v] : kPhases) {
+                    if (b == name) be.charge_phase = v;
+                }
+            }
             else if (a == "psram_permille") be.psram_permille = static_cast<uint32_t>(std::stoi(b));
         } else {
             std::fprintf(stderr, "unknown line: %s\n", line.c_str());

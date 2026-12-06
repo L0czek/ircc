@@ -295,6 +295,9 @@ void HardwareEmulator::send_request(const Request& req) {
         case Request_psram_test_tag:
             req_str = "PSRAM_TEST";
             break;
+        case Request_battery_test_tag:
+            req_str = "BATTERY_TEST";
+            break;
         default:
             req_str = "UNKNOWN_COMMAND";
             break;

@@ -226,7 +226,8 @@ Live parameters apply while you turn, rate-limited to 10 Hz. Other parameters ap
 ```
 
 - **Status bar:**
-  - battery level and %, with a charging bolt;
+  - battery icon and level %, with a charging bolt; while charging a light column climbs
+    the empty part of the icon;
   - input source (USB-C contract V / DOCK / BAT);
   - USB-C role (sink ⇠, source ⇢ with OTG/VOUT);
   - VOUT on/off and setpoint;
@@ -242,7 +243,8 @@ Live parameters apply while you turn, rate-limited to 10 Hz. Other parameters ap
 
 **1. Overview**
 ```
- BAT  15.62V  +1.20A  78%
+ BAT          15.62V  +1.20A
+ [██████████▒▒░░░░]  55% FAST
  IN   USB-C 20V 3A  (DOCK —)
  VOUT ■ 12.00V  0.84A  CV
  USB  SINK 20.0V 2.25A
@@ -254,9 +256,29 @@ Live parameters apply while you turn, rate-limited to 10 Hz. Other parameters ap
 
 **2. Power (charger):**
 - VBUS, IBUS, VBAT, IBAT, VSYS, VAC1/VAC2, TS %, TDIE;
+- the battery bar under VBAT, with a notch where the taper (CV) phase starts;
 - charge state;
 - the active input and limits (IINDPM/VINDPM), with a ● when it is regulating;
 - faults.
+
+**Battery level** (`controller/inc/battery_soc.hpp`, shared by the panel and hostctl).
+The BQ25792 has no fuel gauge, so the level is an estimate:
+- open-circuit cell voltage = (VBAT − IBAT × pack resistance) / cells, through a resting
+  Li-ion curve. The cell count is VREG / 4.2 V;
+- trickle, pre-charge and fast (CC) charge are capped just below the CV start (80 %);
+- taper (CV) and top-off: ICHG → ITERM charge current maps to 80 → 99 %; DONE = 100 %;
+- smoothed with τ = 20 s. The level only rises while charging and only falls while
+  discharging; steps over 25 % (first reading, new battery) are taken at once;
+- bar text: `55% FAST`, `65% ▼` (discharging), `NO BAT`. While charging, a light block
+  runs through the empty part of the bar.
+
+Pack values: `BATTERY_PACK_RESISTANCE_OHM` (0.15 Ω, a placeholder until the real pack is
+measured), `BATTERY_TERMINATION_CURRENT_A` (0.2 A, the BQ25792 ITERM default the firmware
+keeps) and `BATTERY_CV_START_PERCENT` (80). Override them with `-D` on both the firmware
+and the host build, or at run time with `battery::Estimator::set_model()`.
+A passed battery resistance test (`battery test` in hostctl, `controller/src/battery_test.cc`)
+replaces the pack resistance with the measured `r_settled`, on the panel and in hostctl,
+until the next reset.
 
 **3. VOUT:**
 - big 12×24 digits for the measured voltage, with the setpoint, current and limit below;

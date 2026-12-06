@@ -12,6 +12,7 @@
 #include "board.h"
 #include "stm32g4xx_hal_def.h"
 #include "charger.hpp"
+#include "battery_test.hpp"
 #include "output_voltage_regulator.hpp"
 #include "power_path.hpp"
 #include "applet.hpp"
@@ -33,6 +34,7 @@ static_assert(static_cast<int>(memtest::Phase::Training) == PsramTestPhase_PSRAM
 
 // Global instances - initialized in ctl.cc
 extern Charger* charger;
+extern BatteryTest* battery_test;
 extern OutputVoltageRegulator* output_voltage_regulator;
 
 namespace {
@@ -117,6 +119,9 @@ void fill_system_status(SystemStatus& status, CommandOutcome& outcome) noexcept 
 #endif
     if (g_power_path) {
         status.has_power_off = g_power_path->power_off_status(status.power_off);
+    }
+    if (battery_test) {
+        status.has_battery_test = battery_test->status(status.battery_test);
     }
     {
         // Boot-time PSRAM test progress (front panel progress screen, host progress bar)
@@ -441,6 +446,29 @@ void MessageHandler::handle_locked(const Request &req, LinkId origin, Response &
             resp.has_result = true;
             resp.result.status = r == memtest::RerunResult::Started ? ResponseStatusCode_RESPONSE_STATUS_SUCCESS
                                                                     : ResponseStatusCode_RESPONSE_STATUS_INVALID_STATE;
+            break;
+        }
+
+        case Request_battery_test_tag: {
+            const BatteryTestRequest& b = req.command.battery_test;
+            if (!battery_test || !charger || !charger->is_initialized()) {
+                not_present(resp);
+                break;
+            }
+            bool ok = true;
+            if (b.has_cancel && b.cancel) {
+                os::info("Battery test: cancel requested\n");
+                battery_test->request_cancel();
+            } else {
+                ok = battery_test->request_start(b.has_settle_s ? b.settle_s : 0) == BatteryTest::StartResult::Started;
+            }
+            CommandOutcome outcome;
+            resp.which_payload = Response_system_status_tag;
+            fill_system_status(resp.payload.system_status, outcome);
+            outcome.fill(resp);
+            resp.has_result = true;
+            resp.result.status = ok ? ResponseStatusCode_RESPONSE_STATUS_SUCCESS
+                                    : ResponseStatusCode_RESPONSE_STATUS_INVALID_STATE;
             break;
         }
 

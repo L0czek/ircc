@@ -1,5 +1,6 @@
 // Host unit tests for the front panel UI (controller/ui)
 #include "applet_control.hpp"
+#include "battery_soc.hpp"
 #include "ui/format.hpp"
 #include "ui/gfx.hpp"
 #include "ui/input.hpp"
@@ -522,6 +523,86 @@ static void test_shutdown_key() {
     CHECK(ui.display_power() == DisplayPower::On);
 }
 
+static SystemStatus battery_status(ChargeStatus phase, float vbat, float ibat) {
+    SystemStatus s = SystemStatus_init_zero;
+    s.has_charger = true;
+    s.charger.battery_present = true;
+    s.charger.charge_status = phase;
+    s.has_charger_measurements = true;
+    s.charger_measurements.vbat_voltage = vbat;
+    s.charger_measurements.has_ibat_current = true;
+    s.charger_measurements.ibat_current = ibat;
+    s.has_charger_config = true;
+    s.charger_config.charge_voltage_limit = 16.8f;   // 4S
+    s.charger_config.charge_current_limit = 2.2f;
+    return s;
+}
+
+static void test_battery() {
+    using namespace battery;
+    Model m;
+    m.pack_resistance_ohm = 0.2f;
+    m.termination_current_a = 0.2f;
+    m.cv_start_percent = 80.0f;
+
+    CHECK(percent_from_ocv(3.0f) == 0.0f);
+    CHECK(percent_from_ocv(NAN) == 0.0f);
+    CHECK(std::fabs(percent_from_ocv(3.85f) - 53.5f) < 0.01f);
+    CHECK(percent_from_ocv(4.2f) == 100.0f);
+
+    // Rest at 3.85 V/cell; the same cells charging at 2 A read 0.4 V higher, discharging 0.4 V lower
+    const State rest = estimate(battery_status(ChargeStatus_CHARGE_STATUS_NOT_CHARGING, 15.4f, 0.0f), m);
+    const State chg = estimate(battery_status(ChargeStatus_CHARGE_STATUS_FAST_CHARGE, 15.8f, 2.0f), m);
+    const State dis = estimate(battery_status(ChargeStatus_CHARGE_STATUS_NOT_CHARGING, 15.0f, -2.0f), m);
+    CHECK(rest.cells == 4 && rest.flow == Flow::Idle);
+    CHECK(chg.flow == Flow::Charging && dis.flow == Flow::Discharging);
+    CHECK(std::fabs(chg.raw_percent - rest.raw_percent) < 0.5f);
+    CHECK(std::fabs(dis.raw_percent - rest.raw_percent) < 0.5f);
+
+    // CC is capped below the CV start; taper follows the current (ICHG 2.2 .. ITERM 0.2 -> 80..100)
+    CHECK(estimate(battery_status(ChargeStatus_CHARGE_STATUS_FAST_CHARGE, 16.8f, 2.0f), m).raw_percent == 79.0f);
+    CHECK(std::fabs(estimate(battery_status(ChargeStatus_CHARGE_STATUS_TAPER_CHARGE, 16.8f, 2.2f), m).raw_percent - 80.0f) < 0.01f);
+    CHECK(std::fabs(estimate(battery_status(ChargeStatus_CHARGE_STATUS_TAPER_CHARGE, 16.8f, 1.2f), m).raw_percent - 90.0f) < 0.01f);
+    CHECK(estimate(battery_status(ChargeStatus_CHARGE_STATUS_TAPER_CHARGE, 16.8f, 0.1f), m).raw_percent == 99.0f);
+    CHECK(estimate(battery_status(ChargeStatus_CHARGE_STATUS_CHARGE_DONE, 16.7f, 0.0f), m).raw_percent == 100.0f);
+
+    // No battery / no readings
+    SystemStatus none = battery_status(ChargeStatus_CHARGE_STATUS_NOT_CHARGING, 0.0f, 0.0f);
+    none.charger.battery_present = false;
+    CHECK(estimate(none, m).flow == Flow::Absent && !estimate(none, m).valid());
+    CHECK(estimate(SystemStatus_init_zero, m).flow == Flow::Unknown);
+
+    // Smoothing: first sample taken at once, then tau; monotonic while charging / discharging
+    Estimator e(m);
+    const SystemStatus s50 = battery_status(ChargeStatus_CHARGE_STATUS_NOT_CHARGING, 15.4f, 0.0f);
+    const float p50 = e.update(s50, 0).percent;
+    CHECK(std::fabs(p50 - rest.raw_percent) < 0.01f);
+    // Charging with a noisy lower reading: the level must not drop
+    const float p_noise = e.update(battery_status(ChargeStatus_CHARGE_STATUS_FAST_CHARGE, 15.7f, 2.0f), 1000).percent;
+    CHECK(p_noise >= p50 - 0.001f);
+    // A higher reading moves 1/20 of the way per second (tau 20 s)
+    const State& up = e.update(battery_status(ChargeStatus_CHARGE_STATUS_FAST_CHARGE, 15.92f, 2.0f), 2000);
+    CHECK(up.percent > p_noise && up.percent < up.raw_percent);
+    // Discharging: a higher reading does not raise it
+    const float before = up.percent;
+    CHECK(e.update(battery_status(ChargeStatus_CHARGE_STATUS_NOT_CHARGING, 15.6f, -0.5f), 3000).percent <= before + 0.001f);
+    // DONE jumps to 100
+    CHECK(e.update(battery_status(ChargeStatus_CHARGE_STATUS_CHARGE_DONE, 16.7f, 0.0f), 4000).percent == 100.0f);
+
+    // A passed resistance test replaces the pack resistance; a running or failed one does not
+    Estimator r(m);
+    SystemStatus t = battery_status(ChargeStatus_CHARGE_STATUS_FAST_CHARGE, 15.8f, 2.0f);
+    t.has_battery_test = true;
+    t.battery_test.phase = BatteryTestPhase_BATTERY_TEST_RELAX;
+    t.battery_test.has_r_settled = true;
+    t.battery_test.r_settled = 0.31f;
+    r.update(t, 0);
+    CHECK(!r.resistance_measured() && r.model().pack_resistance_ohm == 0.2f);
+    t.battery_test.phase = BatteryTestPhase_BATTERY_TEST_DONE;
+    r.update(t, 100);
+    CHECK(r.resistance_measured() && r.model().pack_resistance_ohm == 0.31f);
+}
+
 int main() {
     test_format();
     test_utf8();
@@ -533,6 +614,7 @@ int main() {
     test_menu();
     test_display_power();
     test_shutdown_key();
+    test_battery();
     std::printf("%s: %d checks, %d failures\n", g_failures ? "FAILED" : "OK", g_checks, g_failures);
     return g_failures ? 1 : 0;
 }

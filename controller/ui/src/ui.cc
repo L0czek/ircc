@@ -97,35 +97,6 @@ const char* charge_state_text(ChargeStatus s) noexcept {
     return "?";
 }
 
-int battery_cells(const SystemStatus& s) noexcept {
-    if (!s.has_charger_config) {
-        return 1;
-    }
-    const int cells = static_cast<int>(std::lround(s.charger_config.charge_voltage_limit / 4.2f));
-    return cells < 1 ? 1 : (cells > 6 ? 6 : cells);
-}
-
-int battery_percent(const SystemStatus& s) noexcept {
-    if (!s.has_charger_measurements) {
-        return 0;
-    }
-    static constexpr float kCurve[][2] = {
-        {3.30f, 0}, {3.50f, 5}, {3.60f, 10}, {3.70f, 25}, {3.80f, 45},
-        {3.90f, 62}, {4.00f, 78}, {4.10f, 91}, {4.18f, 100},
-    };
-    const float v = s.charger_measurements.vbat_voltage / static_cast<float>(battery_cells(s));
-    if (v <= kCurve[0][0]) {
-        return 0;
-    }
-    for (size_t i = 1; i < sizeof(kCurve) / sizeof(kCurve[0]); ++i) {
-        if (v < kCurve[i][0]) {
-            const float t = (v - kCurve[i - 1][0]) / (kCurve[i][0] - kCurve[i - 1][0]);
-            return static_cast<int>(kCurve[i - 1][1] + t * (kCurve[i][1] - kCurve[i - 1][1]));
-        }
-    }
-    return 100;
-}
-
 void Screen::draw_footer(Ui& ui, Canvas& c, const Rect& footer) noexcept {
     (void)ui;
     c.text(footer.x + 1, footer.y + 1, hints(), kFontSmall, gray::kDim);
@@ -210,6 +181,7 @@ bool Ui::execute() noexcept {
     if (response_.which_payload == Response_system_status_tag) {
         status_ = response_.payload.system_status;
         status_valid_ = true;
+        battery_.update(status_, now_);
     }
     if (response_.has_result && response_.result.status != ResponseStatusCode_RESPONSE_STATUS_SUCCESS) {
         // get_system_status reports a missing part as a failure too: stay quiet for polls
@@ -428,31 +400,31 @@ void Ui::draw_status_bar(Canvas& c) noexcept {
     char buf[16];
     int x = 0;
 
-    // Battery: outline, level, voltage
-    const bool have_bat = status_valid_ && s.has_charger_measurements;
-    const bool bat_present = have_bat && s.has_charger && s.charger.battery_present;
+    // Battery: outline, level (a lighter column climbs the empty part while charging), %
+    const battery::State& bat = battery();
     c.frame(Rect{0, 1, 11, 7}, gray::kText);
     c.vline(11, 3, 3, gray::kText);
-    if (bat_present) {
-        const int pct = battery_percent(s);
+    if (bat.valid()) {
+        const int pct = static_cast<int>(bat.percent + 0.5f);
         const int w = (pct * 9 + 50) / 100;
         c.fill(Rect{1, 2, static_cast<int16_t>(w), 5}, pct < 15 ? gray::kValue : gray::kLabel);
+        if (bat.charging() && w < 9) {
+            c.vline(1 + w + static_cast<int>((now_ / 300) % static_cast<uint32_t>(9 - w)), 2, 5, gray::kDim);
+        }
     } else {
         c.line(2, 6, 9, 2, gray::kLabel);
     }
     x = 13;
-    const bool charging = bat_present && s.has_charger &&
-                          s.charger.charge_status != ChargeStatus_CHARGE_STATUS_NOT_CHARGING &&
-                          s.charger.charge_status != ChargeStatus_CHARGE_STATUS_CHARGE_DONE;
-    if (charging) {
+    if (bat.charging()) {
         c.bitmap(x, 1, kIconBolt, gray::kValue);
     }
     x += 6;
-    if (have_bat) {
-        format_value(buf, sizeof(buf), s.charger_measurements.vbat_voltage, 1, "V");
-        c.text(x, 1, buf, kFontSmall, gray::kText);
+    if (bat.valid()) {
+        format_uint(buf, sizeof(buf), static_cast<uint32_t>(bat.percent + 0.5f));
+        append(buf, sizeof(buf), "%");
+        c.text(x, 1, buf, kFontSmall, bat.percent < 14.5f ? gray::kValue : gray::kText);
     } else {
-        c.text(x, 1, "--", kFontSmall, gray::kDim);
+        c.text(x, 1, "--", kFontSmall, gray::kDim);   // crossed icon: no battery
     }
 
     // Input: dock / USB-C contract / battery only

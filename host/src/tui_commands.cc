@@ -210,6 +210,8 @@ void Tui::execute_command(const std::string &command_line) noexcept {
         handle_shutdown(args);
     } else if (cmd == "psram") {
         handle_psram(args);
+    } else if (cmd == "battery" || cmd == "bat") {
+        handle_battery(args);
     } else if (cmd == "emu") {
         handle_emulator(args);
     } else if (cmd == "list" || cmd == "start" || cmd == "stop") {
@@ -702,6 +704,43 @@ void Tui::handle_psram(const std::vector<std::string> &args) noexcept {
     add_log("PSRAM test requested (refused while a test or a scope capture runs)");
 }
 
+void Tui::handle_battery(const std::vector<std::string> &args) noexcept {
+    // Pack resistance measurement (controller/src/battery_test.cc); progress in the Charger panel
+    const char *usage = "Usage: battery test [settle=<s>] | battery cancel   (needs fast (CC) charging, IBAT >= 0.1 A)";
+    Request req = Request_init_zero;
+    req.which_command = Request_battery_test_tag;
+    auto &b = req.command.battery_test;
+    if (args.size() == 1 && args[0] == "cancel") {
+        b.has_cancel = true;
+        b.cancel = true;
+        connector.send(req);
+        add_log("Battery test: cancel requested");
+        return;
+    }
+    if (args.empty() || args[0] != "test" || args.size() > 2) {
+        add_log(usage);
+        return;
+    }
+    if (args.size() == 2) {
+        const std::string &a = args[1];
+        if (a.rfind("settle=", 0) != 0) {
+            add_log(usage);
+            return;
+        }
+        try {
+            const unsigned long v = std::stoul(a.substr(7));
+            if (v < 5 || v > 300) throw std::out_of_range("settle");
+            b.has_settle_s = true;
+            b.settle_s = static_cast<uint32_t>(v);
+        } catch (const std::exception &) {
+            add_log("battery: settle must be 5..300 s");
+            return;
+        }
+    }
+    connector.send(req);
+    add_log(std::format("Battery test requested: 5 s baseline, then charging off for {} s", b.has_settle_s ? b.settle_s : 30));
+}
+
 void Tui::handle_emulator(const std::vector<std::string> &args) noexcept {
 #if USE_EMULATOR
     HardwareEmulator *emu = connector.emulator();
@@ -893,9 +932,9 @@ void Tui::apply_form() noexcept {
 // =============================================================================
 
 std::vector<std::string> Tui::completions(const std::vector<std::string> &typed, bool trailing_space) const {
-    static const std::vector<std::string> kTop = {"help", "ping", "status", "poll", "info", "log", "charger", "out", "usb", "shutdown", "psram", "emu",
+    static const std::vector<std::string> kTop = {"help", "ping", "status", "poll", "info", "log", "charger", "out", "usb", "shutdown", "psram", "battery", "emu",
                                                   "scope", "link", "edit", "tab", "msgs", "list", "start", "stop", "quit"};
-    static const std::unordered_map<std::string, std::string> kAliases = {{"pd", "usb"}, {"chg", "charger"}, {"output", "out"}};
+    static const std::unordered_map<std::string, std::string> kAliases = {{"pd", "usb"}, {"chg", "charger"}, {"output", "out"}, {"bat", "battery"}};
     static const std::unordered_map<std::string, std::vector<std::string>> kSecond = {
         {"charger", {"on", "off", "set", "edit"}},
         {"out", {"on", "off", "set", "edit"}},
@@ -910,6 +949,7 @@ std::vector<std::string> Tui::completions(const std::vector<std::string> &typed,
         {"edit", {"charger", "out", "usb", "scope"}},
         {"shutdown", {"soft", "ship", "cancel"}},
         {"psram", {"test"}},
+        {"battery", {"test", "cancel"}},
         {"emu", {"dock", "usb"}},
     };
     static const std::unordered_map<std::string, std::vector<std::string>> kKeys = {
@@ -918,6 +958,7 @@ std::vector<std::string> Tui::completions(const std::vector<std::string> &typed,
         {"usb set", {"vmax=", "imax=", "vbatmin="}},
         {"usb source", {"on", "off"}},
         {"usb renegotiate", {"hard"}},
+        {"battery test", {"settle="}},
         {"emu dock", {"on", "off"}},
         {"emu usb", {"on", "off"}},
         {"scope config", {"ch=", "rate=", "pre=", "post=", "trig=", "awd=", "fullpre="}},
@@ -998,6 +1039,8 @@ void Tui::record_trends(const SystemStatus &status) noexcept {
     const auto now = TrendSeries::clock::now();
     const auto keep = std::chrono::seconds(kTrendWindowsS.back());
     std::lock_guard lock(data_mutex);
+    const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(now.time_since_epoch()).count();
+    battery_est.update(status, static_cast<uint32_t>(ms));
     if (status.has_charger_measurements) {
         const auto &m = status.charger_measurements;
         trends[kVbus].add(now, m.vbus_voltage, keep);
@@ -1031,6 +1074,21 @@ void Tui::on_message(const Response &resp, frame::Type type, uint16_t seq) noexc
                     add_log(line);
                 }
                 last_power_off = st;
+            }
+            const BatteryTestPhase bp = ss.has_battery_test ? ss.battery_test.phase : BatteryTestPhase_BATTERY_TEST_IDLE;
+            if (bp != last_battery_test) {
+                const auto &t = ss.battery_test;
+                if (bp == BatteryTestPhase_BATTERY_TEST_DONE && t.has_r_settled) {
+                    add_log(std::format("Battery test: {:.2f} V {:.2f} A charging -> {:.2f} V after {} ms, {:.2f} V {:.2f} A "
+                                        "after the relax time: R fast {:.0f} mOhm, settled {:.0f} mOhm (used for the level)",
+                                        t.vbat_charging, t.ibat_charging, t.vbat_fast, t.fast_ms, t.vbat_settled,
+                                        t.ibat_settled, t.r_fast * 1000.0f, t.r_settled * 1000.0f));
+                } else if (bp == BatteryTestPhase_BATTERY_TEST_FAILED) {
+                    add_log(std::string("Battery test failed: ") + battery_test_error_name(t.has_error ? t.error : BatteryTestError_BATTERY_TEST_OK));
+                } else if (bp == BatteryTestPhase_BATTERY_TEST_RELAX) {
+                    add_log("Battery test: charging off, VBAT relaxing");
+                }
+                last_battery_test = bp;
             }
             break;
         }
@@ -1166,6 +1224,7 @@ void Tui::show_help(const std::string &topic) noexcept {
     add_log("  scope config|edit|arm|trigger|stop|status|read|cancel|load|view");
     add_log("  link baud <rate> | link status   shutdown soft|ship|cancel   emu dock|usb on|off");
     add_log("  psram test                       rerun the PSRAM training + full test (progress on every tab)");
+    add_log("  battery test [settle=<s>] | battery cancel   measure the pack resistance (charging in CC; 5 s + settle)");
     add_log("  list | start <applet> [args] | stop <applet>   (start configures with args, then starts)");
     add_log("  <applet> params | get [key] | set <key> <value> | <applet's own command> [args]");
 }

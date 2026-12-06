@@ -89,7 +89,9 @@ down or polling is off.
 Three panels, three one-minute trend charts (VBUS/VAC1/VAC2, VBAT, IBUS/IBAT), and the
 tail of the device log.
 
-- **Charger** (BQ25792): enable and fault flags, charge state, selected input, VBUS
+- **Charger** (BQ25792): enable and fault flags, a `Battery` gauge (estimated level, see
+  `docs/lcd_ui.md` "Battery level"; green while charging, red below 15 %, with `▲ CC`/`▲ CV`
+  and the charge current, `▼` and the discharge current, `full` or `idle`), charge state, selected input, VBUS
   adapter type, ADC measurements (VBUS, IBUS, VBAT, IBAT, VSYS and both input voltages:
   VAC1 = USB-C, VAC2 = dock DC), the limits in use. The `Input:` line shows the active
   input and the input selection in brackets, e.g. `VAC1 (USB-C) (auto)`; one `USB-C:` line (role, contract)
@@ -204,6 +206,7 @@ Values use `key=value`; numbers may be hex (`0x3`) where integers are expected.
 | `out on` / `out off` | Output regulator enable |
 | `out set [v=V] [ilim=A] [rsense=Ω]` | Output voltage, current limit and sense resistor; omitted fields keep their value |
 | `edit charger\|out\|usb\|scope` | Settings form. The charger form fills `src` with the current input selection |
+| `battery test [settle=<s>]` / `battery cancel` | Measure the pack resistance (alias `bat`). The board must be in fast charge (CC) with IBAT ≥ 0.1 A; it takes a 5 s baseline, then turns charging off for `settle` seconds (default 30), then turns it back on. The Charger panel shows progress and then `R pack … mOhm settled, … fast (used)`; the result is also written to the messages. The level gauge then uses the settled value until the next reset |
 | `shutdown soft` | Stop all applets and turn VOUT off. Same as a click on the front panel SHUTDOWN key |
 | `shutdown ship` | Soft stop, then a ship-mode power off. It is the same as holding the front panel SHUTDOWN key; details follow the table |
 | `shutdown cancel` | Abandon a ship-mode power off. During the count-down this also cancels the charger's ship mode |

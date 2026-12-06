@@ -23,6 +23,47 @@ Element row(const std::string &s) {
     return text(" " + s);
 }
 
+// " Battery ██████░░░░  62%  ▲ CC 1.20 A": level estimate (battery_soc.hpp)
+Element battery_row(const battery::State &b) {
+    if (!b.valid()) {
+        return row(b.flow == battery::Flow::Absent ? "Battery: none" : "Battery: --") | dim;
+    }
+    const bool low = b.percent < 14.5f && !b.charging();
+    const Color col = b.charging() || b.flow == battery::Flow::Full ? Color(Color::Green) : (low ? Color(Color::Red) : Color(Color::Default));
+    std::string dir;
+    switch (b.flow) {
+        case battery::Flow::Charging:    dir = std::format("▲ CC {:.2f} A", b.ibat_a); break;
+        case battery::Flow::Taper:       dir = std::format("▲ CV {:.2f} A", b.ibat_a); break;
+        case battery::Flow::Full:        dir = "full"; break;
+        case battery::Flow::Discharging: dir = std::format("▼ {:.2f} A", -b.ibat_a); break;
+        default:                         dir = "idle"; break;
+    }
+    return hbox({text(" Battery "), gauge(b.percent / 100.0f) | flex | color(col),
+                 text(std::format(" {:3.0f}% ", b.percent)) | bold | (low ? color(Color::Red) : nothing),
+                 text(dir + " ") | color(col)});
+}
+
+// Battery resistance test: progress while it runs, then the result (or the failure)
+Element battery_test_row(const BatteryTestStatus &t, bool used) {
+    switch (t.phase) {
+        case BatteryTestPhase_BATTERY_TEST_BASELINE:
+        case BatteryTestPhase_BATTERY_TEST_RELAX: {
+            const float frac = t.total_ms ? std::min(1.0f, static_cast<float>(t.elapsed_ms) / t.total_ms) : 0.0f;
+            const char *what = t.phase == BatteryTestPhase_BATTERY_TEST_BASELINE ? "baseline" : "relax";
+            return hbox({text(std::format(" R test {:<8} ", what)) | color(Color::Cyan), gauge(frac) | flex | color(Color::Cyan),
+                         text(std::format(" {}/{} s ", t.elapsed_ms / 1000, (t.total_ms + 999) / 1000))});
+        }
+        case BatteryTestPhase_BATTERY_TEST_DONE:
+            return row(std::format("R pack {:.0f} mOhm settled, {:.0f} mOhm fast{}", t.r_settled * 1000.0f,
+                                   t.r_fast * 1000.0f, used ? " (used)" : "")) | color(Color::Green);
+        case BatteryTestPhase_BATTERY_TEST_FAILED:
+            return row(std::string("R test failed: ") +
+                       battery_test_error_name(t.has_error ? t.error : BatteryTestError_BATTERY_TEST_OK)) | color(Color::Red);
+        default:
+            return text("");
+    }
+}
+
 Element panel(const std::string &title, Elements rows) {
     return window(text(" " + title + " ") | bold, vbox(std::move(rows)));
 }
@@ -342,6 +383,22 @@ Element Tui::charger_panel(const Connector::StateSnapshot &state) const {
         rows.push_back(hbox({text(c.enabled ? " CHG ON " : " CHG OFF ") | (c.enabled ? color(Color::Green) : dim),
                              text(c.fault_present ? " FAULT" : "") | color(Color::Red),
                              text(c.battery_present ? "" : " NO BAT") | color(Color::Yellow)}));
+        battery::State bat;
+        bool resistance_measured = false;
+        float pack_resistance = 0.0f;
+        {
+            std::lock_guard lock(data_mutex);
+            bat = battery_est.state();
+            resistance_measured = battery_est.resistance_measured();
+            pack_resistance = battery_est.model().pack_resistance_ohm;
+        }
+        rows.push_back(battery_row(bat));
+        if (ss.has_battery_test) {
+            rows.push_back(battery_test_row(ss.battery_test, resistance_measured));
+        } else {
+            rows.push_back(row(std::format("R pack {:.0f} mOhm (default; 'battery test' measures it)",
+                                           pack_resistance * 1000.0f)) | dim);
+        }
         rows.push_back(row(std::string("State: ") + charge_status_name(c.charge_status)));
         std::string input = std::string("Input: ") + input_source_name(c.input_source);
         if (ss.has_charger_config && ss.charger_config.has_input_source_mode) {

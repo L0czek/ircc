@@ -1,6 +1,7 @@
 #ifndef UI_UI_HPP
 #define UI_UI_HPP
 
+#include "battery_soc.hpp"
 #include "ui/backend.hpp"
 #include "ui/gfx.hpp"
 #include "ui/input.hpp"
@@ -102,6 +103,9 @@ public:
     uint32_t now() const noexcept { return now_; }
     const SystemStatus& status() const noexcept { return status_; }
     bool status_valid() const noexcept { return status_valid_; }
+    /** @brief Smoothed battery level (battery_soc.hpp), updated with every status */
+    const battery::State& battery() const noexcept { return battery_.state(); }
+    const battery::Model& battery_model() const noexcept { return battery_.model(); }
     const Series& history(Signal s) const noexcept { return history_[static_cast<size_t>(s)]; }
     const KeyTracker& key_tracker() const noexcept { return keys_; }
     uint8_t raw_keys() const noexcept { return raw_keys_; }
@@ -168,6 +172,7 @@ private:
 
     SystemStatus status_{};
     bool status_valid_ = false;
+    battery::Estimator battery_;
     uint32_t next_poll_ = 0;
     uint32_t next_history_ = 0;
     std::array<Series, static_cast<size_t>(Signal::Count)> history_{};
@@ -195,10 +200,6 @@ private:
 
 /** @brief Charge state as short text ("FAST", "DONE", ...) */
 const char* charge_state_text(ChargeStatus s) noexcept;
-/** @brief Battery cells from the charge voltage limit (VREG), at least 1 */
-int battery_cells(const SystemStatus& s) noexcept;
-/** @brief Rough battery level 0..100 from the cell voltage (resting curve, Li-ion) */
-int battery_percent(const SystemStatus& s) noexcept;
 
 } // namespace ui
 

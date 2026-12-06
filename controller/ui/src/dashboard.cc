@@ -17,6 +17,57 @@ void draw_kv(Canvas& c, int y, const char* label, const char* value, Gray value_
     c.text(Rect{0, static_cast<int16_t>(y), kWidth - 2, 10}, value, kFontBody, value_gray, Align::Right);
 }
 
+void draw_battery_bar(Canvas& c, const Rect& r, const battery::State& b, uint32_t now_ms,
+                      float cv_mark_percent) noexcept {
+    c.frame(r, b.valid() ? gray::kLabel : gray::kDim);
+    const Rect in = r.inset(1, 1);
+    if (!b.valid() || in.empty()) {
+        return;
+    }
+    const int fill = static_cast<int>(static_cast<float>(in.w) * b.percent / 100.0f + 0.5f);
+    const bool low = b.percent < 14.5f && !b.charging();
+    if (fill > 0) {
+        c.fill(Rect{in.x, in.y, static_cast<int16_t>(fill), in.h}, low ? gray::kValue : gray::kText);
+    }
+    // Charging: a 4 px block runs from the level to the end, ~1.5 s per pass
+    const int empty = in.w - fill;
+    if (b.charging() && empty > 0) {
+        constexpr int kBlock = 4;
+        const int span = empty + kBlock;
+        const int step = span > 0 ? static_cast<int>((now_ms / 40) % static_cast<uint32_t>(span)) : 0;
+        const int x0 = in.x + fill + step - kBlock;
+        const int lo = x0 < in.x + fill ? in.x + fill : x0;
+        const int hi = x0 + kBlock > in.right() ? in.right() : x0 + kBlock;
+        if (hi > lo) {
+            c.fill(Rect{static_cast<int16_t>(lo), in.y, static_cast<int16_t>(hi - lo), in.h}, gray::kDim);
+        }
+    }
+    if (cv_mark_percent >= 0.0f && cv_mark_percent <= 100.0f) {
+        const int x = in.x + static_cast<int>(static_cast<float>(in.w) * cv_mark_percent / 100.0f + 0.5f);
+        c.vline(x, r.y - 1, 1, gray::kLabel);           // ticks above and below the frame
+        c.vline(x, r.bottom(), 1, gray::kLabel);
+        c.vline(x, in.y, in.h, x < in.x + fill ? gray::kOff : gray::kGrid);
+    }
+}
+
+void battery_bar_text(char* buf, size_t n, const SystemStatus& s, const battery::State& b) noexcept {
+    if (!b.valid()) {
+        buf[0] = '\0';
+        append(buf, n, b.flow == battery::Flow::Absent ? "NO BAT" : "--");
+        return;
+    }
+    format_uint(buf, n, static_cast<uint32_t>(b.percent + 0.5f));
+    append(buf, n, "%");
+    if (b.flow == battery::Flow::Discharging) {
+        append(buf, n, " ▼");
+    } else if (s.has_charger && b.flow != battery::Flow::Idle) {
+        append(buf, n, " ");
+        append(buf, n, charge_state_text(s.charger.charge_status));
+    } else if (s.has_charger && !s.charger.enabled) {
+        append(buf, n, " off");
+    }
+}
+
 void draw_dots(Canvas& c, const Rect& r, int count, int current) noexcept {
     const int w = count * 5 - 1;
     int x = r.x + (r.w - w) / 2;
@@ -241,17 +292,12 @@ private:
             two_values(buf, sizeof(buf), m.vbat_voltage, 2, "V", m.has_ibat_current ? m.ibat_current : NAN, 2, "A", true);
             draw_kv(c, y, "BAT", buf);
             y += kLine;
-            if (s.has_charger && s.charger.battery_present) {
-                format_uint(buf, sizeof(buf), static_cast<uint32_t>(battery_percent(s)));
-                append(buf, sizeof(buf), "% ");
-                append(buf, sizeof(buf), charge_state_text(s.charger.charge_status));
-                if (s.has_charger_config && !s.charger.enabled) {
-                    append(buf, sizeof(buf), " (off)");
-                }
-            } else {
-                std::strcpy(buf, "no battery");
-            }
-            draw_kv(c, y, "", buf, gray::kText);
+            battery_bar_text(buf, sizeof(buf), s, ui.battery());
+            const int tw = Canvas::text_width(buf, kFontBody);
+            c.text(Rect{0, static_cast<int16_t>(y), kWidth - 2, 10}, buf, kFontBody,
+                   ui.battery().valid() ? gray::kText : gray::kDim, Align::Right);
+            draw_battery_bar(c, Rect{2, static_cast<int16_t>(y + 1), static_cast<int16_t>(kWidth - 8 - tw), 7},
+                             ui.battery(), ui.now());
             y += kLine;
         }
 
@@ -342,6 +388,13 @@ private:
         y += kLine;
         two_values(buf, sizeof(buf), m.vbat_voltage, 2, "V", m.has_ibat_current ? m.ibat_current : NAN, 2, "A", true);
         draw_kv(c, y, "VBAT", buf);
+        y += kLine;
+        battery_bar_text(buf, sizeof(buf), s, ui.battery());
+        const int tw = Canvas::text_width(buf, kFontBody);
+        c.text(Rect{0, static_cast<int16_t>(y), kWidth - 2, 10}, buf, kFontBody,
+               ui.battery().valid() ? gray::kValue : gray::kDim, Align::Right);
+        draw_battery_bar(c, Rect{2, static_cast<int16_t>(y + 1), static_cast<int16_t>(kWidth - 8 - tw), 7},
+                         ui.battery(), ui.now(), ui.battery_model().cv_start_percent);
         y += kLine;
         format_value(buf, sizeof(buf), m.vsys_voltage, 2, "V");
         draw_kv(c, y, "VSYS", buf);

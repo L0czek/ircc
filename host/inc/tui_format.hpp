@@ -21,6 +21,7 @@ const char* input_source_name(ChargerInputSource s);
 const char* input_mode_key(ChargerInputSource s);
 /** @brief Power off state (system_status.power_off), one short phrase */
 const char* power_off_state_name(PowerOffState s);
+const char* battery_test_error_name(BatteryTestError e);
 /** @brief "USB-C, dock" still plugged in, "" when none */
 std::string power_off_sources(const PowerOffStatus& p);
 const char* vbus_status_name(VBUSStatus s);
