@@ -1,0 +1,5 @@
+(fp_lib_table
+	(version 7)
+	(lib (name "DP83822IRHBR") (type "KiCad") (uri "${KIPRJMOD}/thirdparty/DP83822IRHBR") (options "") (descr ""))
+	(lib (name "TPS73733DCQR") (type "KiCad") (uri "${KIPRJMOD}/thirdparty/TPS73733DCQR") (options "") (descr ""))
+)
