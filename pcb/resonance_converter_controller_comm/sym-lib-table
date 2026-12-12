@@ -2,4 +2,6 @@
 	(version 7)
 	(lib (name "DP83822IRHBR") (type "KiCad") (uri "${KIPRJMOD}/thirdparty/DP83822IRHBR/DP83822IRHBR.kicad_sym") (options "") (descr ""))
 	(lib (name "TPS73733DCQR") (type "KiCad") (uri "${KIPRJMOD}/thirdparty/TPS73733DCQR/TPS73733DCQR.kicad_sym") (options "") (descr ""))
+	(lib (name "DF12NB_5.0_-20DP-0.5V_51_") (type "KiCad") (uri "${KIPRJMOD}/thirdparty/DF12NB_5.0_-20DP-0.5V_51_/DF12NB_5.0_-20DP-0.5V_51_.kicad_sym") (options "") (descr ""))
+	(lib (name "DF12NB_3.0_-10DS-0.5V_51_") (type "KiCad") (uri "${KIPRJMOD}/thirdparty/DF12NB_3.0_-10DS-0.5V_51_/DF12NB_3.0_-10DS-0.5V_51_.kicad_sym") (options "") (descr ""))
 )
