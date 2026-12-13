@@ -14306,7 +14306,7 @@
 				)
 			)
 		)
-		(property "Value" "120K"
+		(property "Value" "10K"
 			(at 229.87 85.09 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14349,7 +14349,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C25750"
+		(property "LCSC" "C25744"
 			(at 229.87 85.09 90)
 			(hide yes)
 			(show_name no)
@@ -14360,7 +14360,7 @@
 				)
 			)
 		)
-		(property "Previous value" "was 100K (JLC basic BOM optimization 2026-11-20)"
+		(property "Previous value" "was 120K: ILIM_HIZ clamp 0.5 A at power-up (2026-11-28)"
 			(at 229.87 85.09 90)
 			(hide yes)
 			(show_name no)
@@ -22114,7 +22114,7 @@
 				)
 			)
 		)
-		(property "Value" "150K"
+		(property "Value" "27K"
 			(at 217.17 85.09 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -22157,7 +22157,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C25755"
+		(property "LCSC" "C25771"
 			(at 217.17 85.09 90)
 			(hide yes)
 			(show_name no)
@@ -22168,7 +22168,7 @@
 				)
 			)
 		)
-		(property "Previous value" "was 127K (JLC basic BOM optimization 2026-11-20)"
+		(property "Previous value" "was 150K: ILIM_HIZ clamp 0.5 A at power-up (2026-11-28)"
 			(at 217.17 85.09 90)
 			(hide yes)
 			(show_name no)

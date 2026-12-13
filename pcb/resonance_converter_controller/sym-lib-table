@@ -16,4 +16,5 @@
 	(lib (name "JLCImport") (type "KiCad") (uri "${KIPRJMOD}/JLCImport.kicad_sym") (options "") (descr ""))
 	(lib (name "TPS259474ARPWR") (type "KiCad") (uri "${KIPRJMOD}/thirdparty/TPS259474ARPWR/TPS259474ARPWR.kicad_sym") (options "") (descr ""))
 	(lib (name "TLV3603DCKR") (type "KiCad") (uri "${KIPRJMOD}/thirdparty/TLV3603DCKR/TLV3603DCKR.kicad_sym") (options "") (descr ""))
+	(lib (name "DF12NB_3.0_-10DS-0.5V_51_") (type "KiCad") (uri "${KIPRJMOD}/thirdparty/DF12NB_3.0_-10DS-0.5V_51_/DF12NB_3.0_-10DS-0.5V_51_.kicad_sym") (options "") (descr ""))
 )

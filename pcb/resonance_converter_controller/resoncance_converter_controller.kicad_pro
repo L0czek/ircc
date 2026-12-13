@@ -60,10 +60,10 @@
           "hatch_smoothing_level": 0,
           "hatch_smoothing_value": 0.1,
           "hatch_thickness": 1.0,
-          "min_clearance": 0.2,
+          "min_clearance": 0.0,
           "min_island_area": 10.0,
           "min_thickness": 0.25,
-          "pad_connection": 1,
+          "pad_connection": 2,
           "remove_islands": 0,
           "thermal_relief_gap": 0.5,
           "thermal_relief_spoke_width": 0.5
@@ -540,7 +540,7 @@
         "clearance": 0.1,
         "diff_pair_gap": 0.15,
         "diff_pair_via_gap": 0.25,
-        "diff_pair_width": 0.1285,
+        "diff_pair_width": 0.1356,
         "line_style": 0,
         "microvia_diameter": 0.3,
         "microvia_drill": 0.1,
@@ -816,7 +816,7 @@
         "uuid": "834b5629-1e5f-4005-abd6-bf54830363e9"
       }
     ],
-    "used_designators": "#PWR86,#PWR88-91,#PWR101-104,#PWR164-165,#PWR171,#PWR184,#PWR187,#PWR201,#PWR204-209,#PWR214-215,#PWR224-225,#PWR232-233,#PWR238-239,#PWR241,#PWR243-252,#PWR269-279,C86,C101-102,C104,C106,CN1,J2-6,J8,JP1,L5,Q4-5,R29,R36,R43,R65,R71-73,R75-76,R79-82,RV1-2,U9-10,U12,U22,U24-26,U29-30",
+    "used_designators": "#PWR44,#PWR86,#PWR88-91,#PWR101-104,#PWR120-123,#PWR155,#PWR164-165,#PWR171,#PWR184,#PWR187,#PWR201,#PWR204-209,#PWR214-215,#PWR224-225,#PWR232-233,#PWR238-239,#PWR241,#PWR243-254,#PWR269-279,C86,C101-102,C104,C106-109,CN1,J2-6,J8-9,JP1,L5,Q4-5,R29,R36,R43,R65,R71-73,R75-76,R79-82,R88,RV1-2,U5,U9-12,U22,U24-26,U29-30",
     "variants": []
   },
   "sheets": [
@@ -839,6 +839,10 @@
     [
       "15131707-a373-4e81-a819-650b2bdd47d7",
       "Controller"
+    ],
+    [
+      "78f23712-80df-446e-92c4-dfd286bd0928",
+      "USB"
     ]
   ],
   "text_variables": {},

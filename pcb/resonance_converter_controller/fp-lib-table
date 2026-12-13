@@ -15,4 +15,5 @@
 	(lib (name "JLCImport") (type "KiCad") (uri "${KIPRJMOD}/JLCImport.pretty") (options "") (descr ""))
 	(lib (name "TPS259474ARPWR") (type "KiCad") (uri "${KIPRJMOD}/thirdparty/TPS259474ARPWR") (options "") (descr ""))
 	(lib (name "MPEV1D1040L4R7") (type "KiCad") (uri "${KIPRJMOD}/thirdparty/MPEV1D1040L4R7") (options "") (descr ""))
+	(lib (name "DF12NB_3.0_-10DS-0.5V_51_") (type "KiCad") (uri "${KIPRJMOD}/thirdparty/DF12NB_3.0_-10DS-0.5V_51_") (options "") (descr ""))
 )
