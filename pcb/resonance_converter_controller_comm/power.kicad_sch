@@ -1558,6 +1558,12 @@
 		(uuid "05633ab5-a85f-4cc4-9245-27ea5fef8103")
 	)
 	(junction
+		(at 83.82 93.98)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "0fb8bdf3-7f22-4dbd-b986-877c5e7a2d2d")
+	)
+	(junction
 		(at 256.54 110.49)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -1677,10 +1683,6 @@
 		(color 0 0 0 0)
 		(uuid "ff7e9ff5-35de-458d-9625-836abf4598ea")
 	)
-	(no_connect
-		(at 81.28 76.2)
-		(uuid "84a3c051-1d88-4e02-b316-d682f4e100d5")
-	)
 	(wire
 		(pts
 			(xy 119.38 110.49) (xy 105.41 110.49)
@@ -1690,6 +1692,16 @@
 			(type default)
 		)
 		(uuid "02fcdc24-e83e-4abc-88c8-c2b31ee7da80")
+	)
+	(wire
+		(pts
+			(xy 83.82 76.2) (xy 83.82 93.98)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "12d15e70-7895-483e-a3b1-a89bb3da79ed")
 	)
 	(wire
 		(pts
@@ -1973,6 +1985,16 @@
 	)
 	(wire
 		(pts
+			(xy 83.82 93.98) (xy 88.9 93.98)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7a49dde1-9dfc-4c0b-bc6e-e458047d157b")
+	)
+	(wire
+		(pts
 			(xy 256.54 116.84) (xy 256.54 110.49)
 		)
 		(stroke
@@ -2233,6 +2255,16 @@
 	)
 	(wire
 		(pts
+			(xy 81.28 76.2) (xy 83.82 76.2)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d12199cd-5c70-42e9-8910-eb547ad4129e")
+	)
+	(wire
+		(pts
 			(xy 105.41 66.04) (xy 119.38 66.04)
 		)
 		(stroke
@@ -2270,6 +2302,16 @@
 			(type default)
 		)
 		(uuid "e2e29590-530b-4047-a810-7125abdc69db")
+	)
+	(wire
+		(pts
+			(xy 83.82 93.98) (xy 73.66 93.98)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e2ff483f-c4e1-4faf-ab47-996353c7846a")
 	)
 	(wire
 		(pts
@@ -2334,6 +2376,30 @@
 		(uuid "49ab35bc-23a9-4b91-8b99-aaa2c3ac2aa9")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 182.88 115.57 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+	)
+	(global_label "PWR_SRC"
+		(shape passive)
+		(at 73.66 93.98 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "e220f82e-cb8c-4134-9496-f7bdaf74aa8c")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 73.66 93.98 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3094,6 +3160,98 @@
 		)
 	)
 	(symbol
+		(lib_id "Device:R")
+		(at 88.9 90.17 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "224adef5-cd39-4a37-9a0f-067676461b54")
+		(property "Reference" "R45"
+			(at 91.44 88.9 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "10k"
+			(at 91.44 91.44 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
+			(at 90.678 90.17 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 88.9 90.17 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 88.9 90.17 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C25744"
+			(at 88.9 90.17 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "2"
+			(uuid "2dec784a-a023-4374-b3ea-f2a41d7ec763")
+		)
+		(pin "1"
+			(uuid "6631dd03-a195-4aa9-90a6-1f643362352f")
+		)
+		(instances
+			(project "resonance_converter_controller_comm"
+				(path "/1d124a05-d993-4681-a300-7289982b83cb/e9fe502a-3afb-4f74-9dc6-35bcb131c72c"
+					(reference "R45")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "power:GND")
 		(at 132.08 80.01 0)
 		(mirror y)
@@ -3167,6 +3325,84 @@
 			(project "resonance_converter_controller_comm"
 				(path "/1d124a05-d993-4681-a300-7289982b83cb/e9fe502a-3afb-4f74-9dc6-35bcb131c72c"
 					(reference "#PWR065")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:VCC")
+		(at 88.9 86.36 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "347c2705-d646-4ba2-9a6f-acafdd533378")
+		(property "Reference" "#PWR0384"
+			(at 88.9 90.17 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "VCC"
+			(at 88.9 81.28 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 88.9 86.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 88.9 86.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"VCC\""
+			(at 88.9 86.36 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "44d95c33-49ac-4b1a-a9e0-14fc2a5c6329")
+		)
+		(instances
+			(project "resonance_converter_controller_comm"
+				(path "/1d124a05-d993-4681-a300-7289982b83cb/e9fe502a-3afb-4f74-9dc6-35bcb131c72c"
+					(reference "#PWR0384")
 					(unit 1)
 				)
 			)
@@ -4287,6 +4523,17 @@
 				(justify bottom)
 			)
 		)
+		(property "LCSC" "C31334"
+			(at 200.66 118.11 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "4"
 			(uuid "a7de35dd-5dab-4171-86cd-b46a92077e56")
 		)
@@ -4508,7 +4755,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "R"
+		(property "Value" "10k"
 			(at 49.53 82.5499 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4542,6 +4789,28 @@
 			)
 		)
 		(property "Description" "Resistor"
+			(at 46.99 81.28 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Tolerance" "1%"
+			(at 49.53 82.5499 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C25744"
 			(at 46.99 81.28 0)
 			(hide yes)
 			(show_name no)
@@ -4775,6 +5044,17 @@
 					(size 1.27 1.27)
 				)
 				(justify bottom)
+			)
+		)
+		(property "LCSC" "C31334"
+			(at 200.66 73.66 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
 			)
 		)
 		(pin "4"
@@ -6104,7 +6384,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "R"
+		(property "Value" "22k"
 			(at 49.53 71.1199 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6138,6 +6418,28 @@
 			)
 		)
 		(property "Description" "Resistor"
+			(at 46.99 69.85 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Tolerance" "1%"
+			(at 49.53 71.1199 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C25768"
 			(at 46.99 69.85 0)
 			(hide yes)
 			(show_name no)
@@ -6219,6 +6521,17 @@
 		)
 		(property "Description" "2 Channnels Power Mux with Manual and Priority Switchover, 1.6-5.5V Input Voltage, 2.5A Output Current, Ron 40 mOhm, SOT-583-8"
 			(at 71.12 72.136 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C3235557"
+			(at 71.12 71.12 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)

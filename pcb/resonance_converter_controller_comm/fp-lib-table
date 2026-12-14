@@ -4,4 +4,5 @@
 	(lib (name "TPS73733DCQR") (type "KiCad") (uri "${KIPRJMOD}/thirdparty/TPS73733DCQR") (options "") (descr ""))
 	(lib (name "DF12NB_5.0_-20DP-0.5V_51_") (type "KiCad") (uri "${KIPRJMOD}/thirdparty/DF12NB_5.0_-20DP-0.5V_51_") (options "") (descr ""))
 	(lib (name "DF12NB_3.0_-10DS-0.5V_51_") (type "KiCad") (uri "${KIPRJMOD}/thirdparty/DF12NB_3.0_-10DS-0.5V_51_") (options "") (descr ""))
+	(lib (name "DF12NB-20DS-0.5V_51_") (type "KiCad") (uri "${KIPRJMOD}/thirdparty/DF12NB-20DS-0.5V_51_") (options "") (descr ""))
 )

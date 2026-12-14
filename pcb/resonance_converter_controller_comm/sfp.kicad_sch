@@ -1310,6 +1310,385 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "Device:L"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "L"
+				(at -1.27 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "L"
+				(at 1.905 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Inductor"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "inductor choke coil reactor magnetic"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "Choke_* *Coil* Inductor_* L_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "L_0_1"
+				(arc
+					(start 0 2.54)
+					(mid 0.6323 1.905)
+					(end 0 1.27)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(arc
+					(start 0 1.27)
+					(mid 0.6323 0.635)
+					(end 0 0)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(arc
+					(start 0 0)
+					(mid 0.6323 -0.635)
+					(end 0 -1.27)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(arc
+					(start 0 -1.27)
+					(mid 0.6323 -1.905)
+					(end 0 -2.54)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "L_1_1"
+				(pin passive line
+					(at 0 3.81 270)
+					(length 1.27)
+					(name "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 1.27)
+					(name "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "Device:LED"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "D"
+				(at 0 2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "LED"
+				(at 0 -2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Light emitting diode"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Sim.Pins" "1=K 2=A"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "LED diode"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "LED* LED_SMD:* LED_THT:*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "LED_0_1"
+				(polyline
+					(pts
+						(xy -3.048 -0.762) (xy -4.572 -2.286) (xy -3.81 -2.286) (xy -4.572 -2.286) (xy -4.572 -1.524)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.778 -0.762) (xy -3.302 -2.286) (xy -2.54 -2.286) (xy -3.302 -2.286) (xy -3.302 -1.524)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.27 0) (xy 1.27 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.27 -1.27) (xy -1.27 1.27)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.27 -1.27) (xy 1.27 1.27) (xy -1.27 0) (xy 1.27 -1.27)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "LED_1_1"
+				(pin passive line
+					(at -3.81 0 0)
+					(length 2.54)
+					(name "K"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 3.81 0 180)
+					(length 2.54)
+					(name "A"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "Device:R"
 			(pin_numbers
 				(hide yes)
@@ -2046,6 +2425,121 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "power:PWR_FLAG"
+			(power global)
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "#FLG"
+				(at 0 1.905 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "PWR_FLAG"
+				(at 0 3.81 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Special symbol for telling ERC where power comes from"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "flag power"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "PWR_FLAG_0_0"
+				(pin power_out line
+					(at 0 0 90)
+					(length 0)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(symbol "PWR_FLAG_0_1"
+				(polyline
+					(pts
+						(xy 0 0) (xy 0 1.27) (xy -1.016 1.905) (xy 0 2.54) (xy 1.016 1.905) (xy 0 1.27)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "power:VAA"
 			(power global)
 			(pin_numbers
@@ -2325,6 +2819,39 @@
 			(embedded_fonts no)
 		)
 	)
+	(text "SFP supply filter per SFP MSA (INF-8074i) Fig. 2A"
+		(exclude_from_sim no)
+		(at 229.87 39.37 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "b8fd480f-b82f-47cf-af37-92505771fda3")
+	)
+	(text "LED_0 (DP83822): on = link (default).\nBlink: MLEDCR 0x25 = 0x0013 (TX activity)\n   or 0x0043 (link + blink on TX/RX).\nR41 = AN_0 strap pull-up (full duplex), makes\nLED_0 active low; 1.96-2.49k required (DS 7.5.2)."
+		(exclude_from_sim no)
+		(at 140.97 63.5 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "c28d3dc2-3aac-488b-bf0e-7b40c00e1739")
+	)
+	(text "COL strap (mode 3):\nFX_EN = 1 (100BASE-FX), PHY_AD0 = 1"
+		(exclude_from_sim no)
+		(at 55.88 170.18 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "f4415ef2-e3c3-4aff-a72c-4da15bf79fd6")
+	)
 	(junction
 		(at 90.17 44.45)
 		(diameter 0)
@@ -2338,40 +2865,16 @@
 		(uuid "02f61c7e-a382-41c4-99e8-27ae96229b96")
 	)
 	(junction
-		(at 191.77 85.09)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "16c33964-f2d7-4d53-a198-a4eea21e31bb")
-	)
-	(junction
 		(at 53.34 102.87)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "1d0a0d60-ce31-48ce-9a7e-344c5730efec")
 	)
 	(junction
-		(at 204.47 85.09)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "278d6732-d28a-4093-b1c3-268abafd5ee1")
-	)
-	(junction
-		(at 194.31 85.09)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "2c0fafed-a993-498c-8a7a-6a1c94436762")
-	)
-	(junction
 		(at 251.46 146.05)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "2ec660ac-5d40-4d9c-951a-360a12c9a689")
-	)
-	(junction
-		(at 217.17 85.09)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "371abb15-2c83-4fbf-b57a-b065a1bef5e6")
 	)
 	(junction
 		(at 191.77 135.89)
@@ -2398,10 +2901,22 @@
 		(uuid "7a64e098-4af5-450b-a4e4-2788409c44aa")
 	)
 	(junction
+		(at 248.92 68.58)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "8d5a6b79-98e4-4fcd-8eae-bc0ef24b6cce")
+	)
+	(junction
 		(at 102.87 22.86)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "8f893b25-1738-426d-b398-befea627afdc")
+	)
+	(junction
+		(at 248.92 45.72)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "a5398c6a-fed1-4014-aa24-3c829bfd490a")
 	)
 	(junction
 		(at 115.57 44.45)
@@ -2440,6 +2955,18 @@
 		(uuid "d8e54659-388f-42ed-b7ba-13d1ebe73f2d")
 	)
 	(junction
+		(at 45.72 152.4)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "daa98758-5c41-4e1d-9dd6-3fa8ef363f21")
+	)
+	(junction
+		(at 153.67 83.82)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "e67de897-3171-4fa8-bd63-8b20642dbc86")
+	)
+	(junction
 		(at 46.99 60.96)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -2450,6 +2977,10 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "ffca2487-23fe-4b4c-b6e9-17378cae89cb")
+	)
+	(no_connect
+		(at 181.61 119.38)
+		(uuid "3efac96a-61a2-4b7c-b25a-5fd9e1660154")
 	)
 	(wire
 		(pts
@@ -2493,6 +3024,16 @@
 	)
 	(wire
 		(pts
+			(xy 45.72 152.4) (xy 45.72 154.94)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0714bf16-f59a-449e-8ae8-c67e75fcc6c0")
+	)
+	(wire
+		(pts
 			(xy 73.66 40.64) (xy 73.66 44.45)
 		)
 		(stroke
@@ -2510,6 +3051,16 @@
 			(type default)
 		)
 		(uuid "0d2b8a39-2a5c-4d23-9e58-1beb80b5bd17")
+	)
+	(wire
+		(pts
+			(xy 153.67 91.44) (xy 153.67 83.82)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "123fdca4-73d3-49b7-b85f-51da7c3d9113")
 	)
 	(wire
 		(pts
@@ -2540,16 +3091,6 @@
 			(type default)
 		)
 		(uuid "1cbb85e6-7697-4ef5-821c-28db24147010")
-	)
-	(wire
-		(pts
-			(xy 217.17 85.09) (xy 229.87 85.09)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "2007f321-fa96-4aeb-a91f-faf19176a458")
 	)
 	(wire
 		(pts
@@ -2593,13 +3134,13 @@
 	)
 	(wire
 		(pts
-			(xy 217.17 85.09) (xy 217.17 86.36)
+			(xy 231.14 45.72) (xy 233.68 45.72)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "37898bcd-a6a3-47ca-b778-c495255cc9db")
+		(uuid "38c3290e-917d-4728-aced-681ce59e2690")
 	)
 	(wire
 		(pts
@@ -2653,16 +3194,6 @@
 	)
 	(wire
 		(pts
-			(xy 194.31 85.09) (xy 204.47 85.09)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "429b834a-3052-4b93-bb01-115ac5df2d40")
-	)
-	(wire
-		(pts
 			(xy 237.49 146.05) (xy 251.46 146.05)
 		)
 		(stroke
@@ -2710,6 +3241,16 @@
 			(type default)
 		)
 		(uuid "591c732b-ed2c-4f43-a149-8e657dbbd77d")
+	)
+	(wire
+		(pts
+			(xy 191.77 99.06) (xy 191.77 96.52)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "60a69fc8-acaf-430c-a02a-d5f98b04ce62")
 	)
 	(wire
 		(pts
@@ -2813,6 +3354,26 @@
 	)
 	(wire
 		(pts
+			(xy 231.14 68.58) (xy 233.68 68.58)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7c417970-db0e-4f75-919e-41de949d482c")
+	)
+	(wire
+		(pts
+			(xy 194.31 99.06) (xy 194.31 96.52)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7d614ba3-0999-40c8-a438-dd04be3fdc62")
+	)
+	(wire
+		(pts
 			(xy 251.46 135.89) (xy 251.46 146.05)
 		)
 		(stroke
@@ -2830,16 +3391,6 @@
 			(type default)
 		)
 		(uuid "80cfecf0-47a0-49a4-bdb9-7052dd97986d")
-	)
-	(wire
-		(pts
-			(xy 179.07 119.38) (xy 181.61 119.38)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "824449f0-1fd6-43f4-a83a-6f366fb81eeb")
 	)
 	(wire
 		(pts
@@ -2883,6 +3434,16 @@
 	)
 	(wire
 		(pts
+			(xy 241.3 45.72) (xy 248.92 45.72)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "89c8b658-8bef-471f-be08-c69269f69ca9")
+	)
+	(wire
+		(pts
 			(xy 73.66 71.12) (xy 73.66 44.45)
 		)
 		(stroke
@@ -2920,6 +3481,16 @@
 			(type default)
 		)
 		(uuid "8bf22680-fb61-4177-b8c5-652cb59b9c9d")
+	)
+	(wire
+		(pts
+			(xy 248.92 68.58) (xy 259.08 68.58)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8db6bab8-5654-4c24-8b9b-1c766d71e810")
 	)
 	(wire
 		(pts
@@ -2963,16 +3534,6 @@
 	)
 	(wire
 		(pts
-			(xy 204.47 85.09) (xy 217.17 85.09)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "95f53151-0447-4bfb-821d-8889ee3b8148")
-	)
-	(wire
-		(pts
 			(xy 35.56 102.87) (xy 40.64 102.87)
 		)
 		(stroke
@@ -2980,16 +3541,6 @@
 			(type default)
 		)
 		(uuid "97823c41-2254-4006-8312-49278c74531d")
-	)
-	(wire
-		(pts
-			(xy 191.77 85.09) (xy 194.31 85.09)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "9ce8dd2f-d99c-4980-8c84-26a85e2f526c")
 	)
 	(wire
 		(pts
@@ -3103,16 +3654,6 @@
 	)
 	(wire
 		(pts
-			(xy 229.87 85.09) (xy 229.87 86.36)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "b567f4e9-ac2b-4e47-b397-5a62391c06b2")
-	)
-	(wire
-		(pts
 			(xy 115.57 44.45) (xy 102.87 44.45)
 		)
 		(stroke
@@ -3120,6 +3661,26 @@
 			(type default)
 		)
 		(uuid "b645fb45-3cc0-4fe1-8a7c-8035cdbafcb2")
+	)
+	(wire
+		(pts
+			(xy 45.72 152.4) (xy 53.34 152.4)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b76343a7-18b1-462e-bf8c-dd3349c8196f")
+	)
+	(wire
+		(pts
+			(xy 153.67 83.82) (xy 158.75 83.82)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "bcc31180-fc60-47e5-9342-34244d79b61f")
 	)
 	(wire
 		(pts
@@ -3213,26 +3774,6 @@
 	)
 	(wire
 		(pts
-			(xy 191.77 80.01) (xy 191.77 85.09)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "dcb5f5e5-f80e-42cb-963e-c1cc47729bcc")
-	)
-	(wire
-		(pts
-			(xy 191.77 99.06) (xy 191.77 85.09)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "dd57569d-7557-4518-ae6c-7edb085ccebb")
-	)
-	(wire
-		(pts
 			(xy 25.4 78.74) (xy 73.66 78.74)
 		)
 		(stroke
@@ -3260,16 +3801,6 @@
 			(type default)
 		)
 		(uuid "e3a539f8-f593-4294-ba81-5dd503148110")
-	)
-	(wire
-		(pts
-			(xy 194.31 85.09) (xy 194.31 99.06)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "e6a13958-71b1-4dfa-84c3-81a59b08227c")
 	)
 	(wire
 		(pts
@@ -3303,13 +3834,23 @@
 	)
 	(wire
 		(pts
-			(xy 204.47 85.09) (xy 204.47 86.36)
+			(xy 129.54 91.44) (xy 153.67 91.44)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "eb39728f-cb7b-4bd0-afa7-52586e02aaf5")
+		(uuid "e9a39383-2148-4950-9dcb-833b6e0d9c72")
+	)
+	(wire
+		(pts
+			(xy 148.59 83.82) (xy 153.67 83.82)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "eca92f7f-a337-4bb4-b709-73886f030351")
 	)
 	(wire
 		(pts
@@ -3360,6 +3901,126 @@
 			(type default)
 		)
 		(uuid "fa245edc-2776-427c-8408-c458726db4aa")
+	)
+	(wire
+		(pts
+			(xy 248.92 45.72) (xy 259.08 45.72)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "fb14969e-a7b9-4eb2-b1d1-9b7d0766e1e7")
+	)
+	(wire
+		(pts
+			(xy 45.72 149.86) (xy 45.72 152.4)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "fbc25042-57a5-41a1-af7e-cd97f81636a9")
+	)
+	(wire
+		(pts
+			(xy 241.3 68.58) (xy 248.92 68.58)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "fbd644b2-7393-4145-8d16-635cf572667c")
+	)
+	(label "ETH_LED0"
+		(at 129.54 91.44 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "027dc60d-f3cd-4d02-897e-8ae28db4cf2b")
+	)
+	(label "SFP_VCCT"
+		(at 191.77 96.52 90)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "1aa057c4-427f-484f-9e66-28802ad87da4")
+	)
+	(label "SFP_VCCT"
+		(at 259.08 45.72 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "2435e151-d4b3-4872-82a9-da8b25d4165d")
+	)
+	(label "SFP_VCCR"
+		(at 259.08 68.58 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "7dafe4e8-55f5-4e5f-bcf2-18b1ba84d07a")
+	)
+	(label "SFP_TD+"
+		(at 229.87 140.97 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "7fcc1df6-0ea8-4fe2-b63f-27c7140d97e4")
+	)
+	(label "SFP_RD+"
+		(at 229.87 110.49 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "93fc9c4f-77c4-4b89-9c72-8ea0c3fc6660")
+	)
+	(label "SFP_RD-"
+		(at 229.87 115.57 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "d6ceb73f-44f5-4088-bba4-1b6037a2ecef")
+	)
+	(label "SFP_VCCR"
+		(at 194.31 96.52 90)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "d8e2ccf1-b2ad-4f2f-bfc4-af845b7366e1")
+	)
+	(label "SFP_TD-"
+		(at 229.87 146.05 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "f5b82291-0455-4583-8acc-ff870dfa9bdb")
 	)
 	(global_label "RX_D3"
 		(shape input)
@@ -3577,6 +4238,30 @@
 			)
 		)
 	)
+	(global_label "COL"
+		(shape input)
+		(at 53.34 152.4 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "32b859c5-2041-486e-bb30-02d839f8bd63")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 59.9538 152.4 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+	)
 	(global_label "MDIO"
 		(shape passive)
 		(at 142.24 144.78 270)
@@ -3590,30 +4275,6 @@
 		(uuid "409caada-b70b-4c5a-bdc9-a21b0d3c0f32")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 142.24 144.78 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-	)
-	(global_label "MOD_RATE_SELECT"
-		(shape input)
-		(at 179.07 119.38 180)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "4439d220-a3de-4b6a-8ab6-38962f493233")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 158.8493 119.38 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4439,6 +5100,17 @@
 				)
 			)
 		)
+		(property "LCSC" "C307331"
+			(at 233.68 110.49 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "09f918ef-4293-4162-9276-7bd46cffe20b")
 		)
@@ -4509,6 +5181,17 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor"
+			(at 233.68 115.57 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C307331"
 			(at 233.68 115.57 0)
 			(hide yes)
 			(show_name no)
@@ -4601,6 +5284,17 @@
 				)
 			)
 		)
+		(property "LCSC" "C52923"
+			(at 115.57 30.48 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "2"
 			(uuid "6e33161f-d1b1-479d-9111-f0e2b8aa83de")
 		)
@@ -4617,8 +5311,8 @@
 		)
 	)
 	(symbol
-		(lib_id "power:GND")
-		(at 217.17 93.98 0)
+		(lib_id "Device:LED")
+		(at 158.75 72.39 90)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -4626,11 +5320,9 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "1b3444d6-5fee-4297-82c9-3a64331097b0")
-		(property "Reference" "#PWR016"
-			(at 217.17 100.33 0)
-			(hide yes)
+		(uuid "199efbbb-0ddc-40d6-998e-9c2079dd2634")
+		(property "Reference" "D1"
+			(at 163.83 71.12 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4639,8 +5331,8 @@
 				)
 			)
 		)
-		(property "Value" "GND"
-			(at 217.17 99.06 0)
+		(property "Value" "GREEN"
+			(at 164.465 73.66 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -4649,8 +5341,8 @@
 				)
 			)
 		)
-		(property "Footprint" ""
-			(at 217.17 93.98 0)
+		(property "Footprint" "LED_SMD:LED_0805_2012Metric"
+			(at 158.75 72.39 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4661,7 +5353,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 217.17 93.98 0)
+			(at 158.75 72.39 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4671,8 +5363,19 @@
 				)
 			)
 		)
-		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 217.17 93.98 0)
+		(property "Description" "Light emitting diode"
+			(at 158.75 72.39 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C2297"
+			(at 158.75 72.39 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4683,12 +5386,15 @@
 			)
 		)
 		(pin "1"
-			(uuid "8056964e-ed20-4584-9a08-8dbfa485bd59")
+			(uuid "050bdb9e-1e44-417b-8ad1-d0edfd2099b1")
+		)
+		(pin "2"
+			(uuid "9dbe716d-7ff9-4c04-85a2-2a5b93219867")
 		)
 		(instances
 			(project "resonance_converter_controller_comm"
 				(path "/1d124a05-d993-4681-a300-7289982b83cb/2292af5d-552d-4af7-942f-ac6c43b7fc21"
-					(reference "#PWR016")
+					(reference "D1")
 					(unit 1)
 				)
 			)
@@ -4749,6 +5455,17 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor"
+			(at 233.68 146.05 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C307331"
 			(at 233.68 146.05 0)
 			(hide yes)
 			(show_name no)
@@ -4841,6 +5558,17 @@
 				)
 			)
 		)
+		(property "LCSC" "C25120"
+			(at 251.46 132.08 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "7630ffa0-35ef-4ad3-96c9-2bf752fd0250")
 		)
@@ -4923,6 +5651,17 @@
 				)
 			)
 		)
+		(property "LCSC" "C25120"
+			(at 241.3 132.08 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "19403d0d-f44e-476d-9648-9e22708b234c")
 		)
@@ -4933,6 +5672,174 @@
 			(project "resonance_converter_controller_comm"
 				(path "/1d124a05-d993-4681-a300-7289982b83cb/2292af5d-552d-4af7-942f-ac6c43b7fc21"
 					(reference "R6")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:VAA")
+		(at 152.4 137.16 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "301ccbd5-1caf-42fd-a0b5-66c25c263a91")
+		(property "Reference" "#PWR014"
+			(at 152.4 140.97 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "VAA"
+			(at 152.4 132.08 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 152.4 137.16 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 152.4 137.16 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"VAA\""
+			(at 152.4 137.16 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "34378eca-75c3-4409-a7d3-88b801f40033")
+		)
+		(instances
+			(project "resonance_converter_controller_comm"
+				(path "/1d124a05-d993-4681-a300-7289982b83cb/2292af5d-552d-4af7-942f-ac6c43b7fc21"
+					(reference "#PWR014")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:L")
+		(at 237.49 45.72 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "36ad6690-5e39-439f-8a3d-41dc777b2ac7")
+		(property "Reference" "L1"
+			(at 237.49 42.545 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "1uH"
+			(at 237.49 48.26 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Inductor_SMD:L_0805_2012Metric"
+			(at 237.49 45.72 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 237.49 45.72 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Inductor, DCR < 1 ohm, >= 300 mA"
+			(at 237.49 45.72 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C113100"
+			(at 237.49 45.72 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "999c2aaa-8510-4775-a4b1-2f9077373c86")
+		)
+		(pin "2"
+			(uuid "dacd9163-b43d-4592-91e1-f568fa9ec11e")
+		)
+		(instances
+			(project "resonance_converter_controller_comm"
+				(path "/1d124a05-d993-4681-a300-7289982b83cb/2292af5d-552d-4af7-942f-ac6c43b7fc21"
+					(reference "L1")
 					(unit 1)
 				)
 			)
@@ -5004,6 +5911,17 @@
 				)
 			)
 		)
+		(property "LCSC" "C25879"
+			(at 142.24 140.97 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "c2e73ef8-6726-44eb-b0a5-6713049beb57")
 		)
@@ -5014,6 +5932,175 @@
 			(project "resonance_converter_controller_comm"
 				(path "/1d124a05-d993-4681-a300-7289982b83cb/2292af5d-552d-4af7-942f-ac6c43b7fc21"
 					(reference "R36")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:C")
+		(at 259.08 49.53 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "3d5d945a-471d-4bbc-ba56-4f3951a9aa9f")
+		(property "Reference" "C69"
+			(at 261.62 48.26 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "100nF"
+			(at 261.62 50.8 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+			(at 260.045 53.34 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 259.08 49.53 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Unpolarized capacitor"
+			(at 259.08 49.53 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C307331"
+			(at 259.08 49.53 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "2"
+			(uuid "7f4f91f8-4498-451a-a32f-e1d0ee0bc8df")
+		)
+		(pin "1"
+			(uuid "a20ff1c9-57f7-4592-aefa-71bcb6b49c98")
+		)
+		(instances
+			(project "resonance_converter_controller_comm"
+				(path "/1d124a05-d993-4681-a300-7289982b83cb/2292af5d-552d-4af7-942f-ac6c43b7fc21"
+					(reference "C69")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:VCC")
+		(at 158.75 68.58 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "4196bc17-853e-40b8-961f-f48130a0228f")
+		(property "Reference" "#PWR0375"
+			(at 158.75 72.39 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "VCC"
+			(at 158.75 64.77 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 158.75 68.58 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 158.75 68.58 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"VCC\""
+			(at 158.75 68.58 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "5f2becaf-6e68-4276-a2c2-fb8c0b38f949")
+		)
+		(instances
+			(project "resonance_converter_controller_comm"
+				(path "/1d124a05-d993-4681-a300-7289982b83cb/2292af5d-552d-4af7-942f-ac6c43b7fc21"
+					(reference "#PWR0375")
 					(unit 1)
 				)
 			)
@@ -5164,6 +6251,17 @@
 				)
 			)
 		)
+		(property "LCSC" "C15195"
+			(at 127 52.07 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "8744d6b6-f16c-49af-b628-dadc5b0328b2")
 		)
@@ -5259,6 +6357,176 @@
 	)
 	(symbol
 		(lib_id "Device:C")
+		(at 259.08 72.39 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "4773bd31-ca26-4394-aeea-d37b7a05cc6a")
+		(property "Reference" "C71"
+			(at 261.62 71.12 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "100nF"
+			(at 261.62 73.66 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
+			(at 260.045 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 259.08 72.39 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Unpolarized capacitor"
+			(at 259.08 72.39 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C307331"
+			(at 259.08 72.39 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "2"
+			(uuid "21c557b4-1a8e-4f73-b01b-e1761c472d04")
+		)
+		(pin "1"
+			(uuid "835394a6-7030-4d40-8a29-8c5a8aa2e68a")
+		)
+		(instances
+			(project "resonance_converter_controller_comm"
+				(path "/1d124a05-d993-4681-a300-7289982b83cb/2292af5d-552d-4af7-942f-ac6c43b7fc21"
+					(reference "C71")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:PWR_FLAG")
+		(at 241.3 45.72 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "48f28861-449b-4f3f-a296-57770f4f472c")
+		(property "Reference" "#FLG01"
+			(at 241.3 49.53 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "PWR_FLAG"
+			(at 241.3 40.64 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 241.3 45.72 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 241.3 45.72 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"VAA\""
+			(at 241.3 45.72 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "c63ee285-b86c-4afc-984d-fa9cb8d83b8e")
+		)
+		(instances
+			(project "resonance_converter_controller_comm"
+				(path "/1d124a05-d993-4681-a300-7289982b83cb/2292af5d-552d-4af7-942f-ac6c43b7fc21"
+					(reference "#FLG01")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:C")
 		(at 102.87 30.48 0)
 		(unit 1)
 		(body_style 1)
@@ -5314,6 +6582,17 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor"
+			(at 102.87 30.48 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C307331"
 			(at 102.87 30.48 0)
 			(hide yes)
 			(show_name no)
@@ -5395,6 +6674,17 @@
 			)
 		)
 		(property "Description" "Resistor"
+			(at 152.4 140.97 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C25744"
 			(at 152.4 140.97 0)
 			(hide yes)
 			(show_name no)
@@ -5499,8 +6789,8 @@
 		)
 	)
 	(symbol
-		(lib_id "power:VAA")
-		(at 191.77 80.01 0)
+		(lib_id "Device:C")
+		(at 248.92 49.53 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -5508,31 +6798,31 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "4f711a3a-b406-4e8b-87ab-bbd9d156a4b9")
-		(property "Reference" "#PWR014"
-			(at 191.77 83.82 0)
-			(hide yes)
+		(uuid "50ff71b3-964d-43f8-9c21-0cbe21371144")
+		(property "Reference" "C68"
+			(at 251.46 48.26 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
-		(property "Value" "VAA"
-			(at 191.77 74.93 0)
+		(property "Value" "10uF"
+			(at 251.46 50.8 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
-		(property "Footprint" ""
-			(at 191.77 80.01 0)
+		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
+			(at 249.885 53.34 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5543,7 +6833,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 191.77 80.01 0)
+			(at 248.92 49.53 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5553,8 +6843,8 @@
 				)
 			)
 		)
-		(property "Description" "Power symbol creates a global label with name \"VAA\""
-			(at 191.77 80.01 0)
+		(property "Description" "Unpolarized capacitor"
+			(at 248.92 49.53 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5563,14 +6853,28 @@
 					(size 1.27 1.27)
 				)
 			)
+		)
+		(property "LCSC" "C15850"
+			(at 248.92 49.53 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "2"
+			(uuid "35f39f98-9eb3-4a7e-897d-d839ac1f216d")
 		)
 		(pin "1"
-			(uuid "32b0e7ee-4f88-4382-9441-795aa0eba563")
+			(uuid "4db3d630-5f14-4453-9897-9ef1e1ee9918")
 		)
 		(instances
 			(project "resonance_converter_controller_comm"
 				(path "/1d124a05-d993-4681-a300-7289982b83cb/2292af5d-552d-4af7-942f-ac6c43b7fc21"
-					(reference "#PWR014")
+					(reference "C68")
 					(unit 1)
 				)
 			)
@@ -5742,28 +7046,27 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(fields_autoplaced yes)
 		(uuid "61d7386c-88d1-4461-b0ab-7ccf403f75a5")
 		(property "Reference" "C3"
-			(at 50.8 66.0399 0)
+			(at 44.45 66.04 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
+				(justify right)
 			)
 		)
-		(property "Value" "C"
-			(at 50.8 68.5799 0)
+		(property "Value" "100nF"
+			(at 44.45 68.58 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
@@ -5789,6 +7092,17 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor"
+			(at 46.99 67.31 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C307331"
 			(at 46.99 67.31 0)
 			(hide yes)
 			(show_name no)
@@ -5893,8 +7207,8 @@
 		)
 	)
 	(symbol
-		(lib_id "Device:C")
-		(at 217.17 90.17 180)
+		(lib_id "Device:R")
+		(at 45.72 158.75 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -5902,32 +7216,31 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "68c98305-e950-404b-b27c-8d8f737bc530")
-		(property "Reference" "C9"
-			(at 220.98 88.8999 0)
+		(uuid "6acbd873-86c7-47cf-b811-cff32bc8a0e5")
+		(property "Reference" "R44"
+			(at 48.26 157.48 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify right)
+				(justify left)
 			)
 		)
-		(property "Value" "100nF"
-			(at 220.98 91.4399 0)
+		(property "Value" "1.5k"
+			(at 48.26 160.02 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify right)
+				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
-			(at 216.2048 86.36 0)
+		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
+			(at 45.72 158.75 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5938,7 +7251,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 217.17 90.17 0)
+			(at 45.72 158.75 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5948,8 +7261,19 @@
 				)
 			)
 		)
-		(property "Description" "Unpolarized capacitor"
-			(at 217.17 90.17 0)
+		(property "Description" "Resistor"
+			(at 45.72 158.75 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C25867"
+			(at 45.72 158.75 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5960,15 +7284,15 @@
 			)
 		)
 		(pin "1"
-			(uuid "2018067f-f467-444c-809f-3ec1ef7e22ca")
+			(uuid "5725a6e2-f870-49e3-bb0a-8007e3005307")
 		)
 		(pin "2"
-			(uuid "24bd32bc-c969-4a2d-82d8-3d1bd47448c1")
+			(uuid "48bbbbba-67ba-4580-8ca6-3bb79efeaa27")
 		)
 		(instances
 			(project "resonance_converter_controller_comm"
 				(path "/1d124a05-d993-4681-a300-7289982b83cb/2292af5d-552d-4af7-942f-ac6c43b7fc21"
-					(reference "C9")
+					(reference "R44")
 					(unit 1)
 				)
 			)
@@ -5996,7 +7320,7 @@
 				)
 			)
 		)
-		(property "Value" "R"
+		(property "Value" "0"
 			(at 63.5 90.17 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6039,6 +7363,17 @@
 				)
 			)
 		)
+		(property "LCSC" "C17168"
+			(at 63.5 93.98 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "2"
 			(uuid "94b252bf-ba52-4bdc-aeca-00ddcddaab48")
 		)
@@ -6055,8 +7390,8 @@
 		)
 	)
 	(symbol
-		(lib_id "Device:C")
-		(at 204.47 90.17 180)
+		(lib_id "power:VAA")
+		(at 231.14 45.72 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -6065,31 +7400,30 @@
 		(in_pos_files yes)
 		(dnp no)
 		(fields_autoplaced yes)
-		(uuid "7246ceb3-0e52-4cbf-be05-d8c3b6c8ae08")
-		(property "Reference" "C8"
-			(at 208.28 88.8999 0)
+		(uuid "6d4d9659-2acc-4e7e-91d5-684cd33cee93")
+		(property "Reference" "#PWR0378"
+			(at 231.14 49.53 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify right)
 			)
 		)
-		(property "Value" "100nF"
-			(at 208.28 91.4399 0)
+		(property "Value" "VAA"
+			(at 231.14 40.64 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify right)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
-			(at 203.5048 86.36 0)
+		(property "Footprint" ""
+			(at 231.14 45.72 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6100,7 +7434,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 204.47 90.17 0)
+			(at 231.14 45.72 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6110,8 +7444,8 @@
 				)
 			)
 		)
-		(property "Description" "Unpolarized capacitor"
-			(at 204.47 90.17 0)
+		(property "Description" "Power symbol creates a global label with name \"VAA\""
+			(at 231.14 45.72 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6122,15 +7456,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "bfd11c70-7468-4edd-93b5-6614fd8c3c32")
-		)
-		(pin "2"
-			(uuid "b1b9467e-d9c3-482f-a525-cfa9d21ab9e3")
+			(uuid "64422b64-813b-4b17-90b7-75a89bb70db8")
 		)
 		(instances
 			(project "resonance_converter_controller_comm"
 				(path "/1d124a05-d993-4681-a300-7289982b83cb/2292af5d-552d-4af7-942f-ac6c43b7fc21"
-					(reference "C8")
+					(reference "#PWR0378")
 					(unit 1)
 				)
 			)
@@ -6146,10 +7477,9 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(fields_autoplaced yes)
 		(uuid "8aef3523-2293-4034-b791-eb4b7a23ba0e")
 		(property "Reference" "Y1"
-			(at 44.45 93.98 0)
+			(at 44.45 95.25 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6158,8 +7488,8 @@
 				)
 			)
 		)
-		(property "Value" "Crystal_GND24"
-			(at 44.45 96.52 0)
+		(property "Value" "25MHz 12pF"
+			(at 44.45 97.79 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6216,6 +7546,17 @@
 			(at 44.45 118.11 0)
 			(hide yes)
 			(show_name yes)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C9006"
+			(at 44.45 102.87 0)
+			(hide yes)
+			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
@@ -6311,6 +7652,17 @@
 				)
 			)
 		)
+		(property "LCSC" "C13585"
+			(at 90.17 52.07 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "2"
 			(uuid "59421eed-cddd-4220-aa20-12e1b2202bbb")
 		)
@@ -6349,7 +7701,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "R"
+		(property "Value" "4.87k 1%"
 			(at 27.94 90.1699 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6393,6 +7745,17 @@
 				)
 			)
 		)
+		(property "LCSC" "C25902"
+			(at 25.4 88.9 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "2"
 			(uuid "364827b2-04af-46a3-9716-13ce96670585")
 		)
@@ -6403,6 +7766,162 @@
 			(project "resonance_converter_controller_comm"
 				(path "/1d124a05-d993-4681-a300-7289982b83cb/2292af5d-552d-4af7-942f-ac6c43b7fc21"
 					(reference "R1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 259.08 53.34 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "8e0313f4-364a-4c10-a590-7e17280a975a")
+		(property "Reference" "#PWR0380"
+			(at 259.08 59.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 259.08 58.42 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 259.08 53.34 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 259.08 53.34 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 259.08 53.34 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "89a59327-aa9e-47d6-af1c-9c840d0ced4d")
+		)
+		(instances
+			(project "resonance_converter_controller_comm"
+				(path "/1d124a05-d993-4681-a300-7289982b83cb/2292af5d-552d-4af7-942f-ac6c43b7fc21"
+					(reference "#PWR0380")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 248.92 76.2 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "939ec5bb-ab84-497a-a272-f577a88c759d")
+		(property "Reference" "#PWR0382"
+			(at 248.92 82.55 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 248.92 81.28 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 248.92 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 248.92 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 248.92 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "24c2a37c-cf97-48be-85ae-7a7cb0cd5c96")
+		)
+		(instances
+			(project "resonance_converter_controller_comm"
+				(path "/1d124a05-d993-4681-a300-7289982b83cb/2292af5d-552d-4af7-942f-ac6c43b7fc21"
+					(reference "#PWR0382")
 					(unit 1)
 				)
 			)
@@ -6721,18 +8240,19 @@
 		)
 	)
 	(symbol
-		(lib_id "power:VCC")
-		(at 162.56 137.16 0)
+		(lib_id "power:PWR_FLAG")
+		(at 241.3 68.58 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
-		(in_bom no)
+		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "9ef481ae-fb13-4014-be18-7fee9aa6633f")
-		(property "Reference" "#PWR0367"
-			(at 162.56 140.97 0)
+		(fields_autoplaced yes)
+		(uuid "a11abd60-179e-4e6a-8bf5-1514971bf887")
+		(property "Reference" "#FLG02"
+			(at 241.3 72.39 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6742,8 +8262,8 @@
 				)
 			)
 		)
-		(property "Value" "VCC"
-			(at 162.56 133.35 0)
+		(property "Value" "PWR_FLAG"
+			(at 241.3 63.5 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -6753,7 +8273,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 162.56 137.16 0)
+			(at 241.3 68.58 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6764,7 +8284,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 162.56 137.16 0)
+			(at 241.3 68.58 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6774,8 +8294,8 @@
 				)
 			)
 		)
-		(property "Description" "Power symbol creates a global label with name \"VCC\""
-			(at 162.56 137.16 0)
+		(property "Description" "Power symbol creates a global label with name \"VAA\""
+			(at 241.3 68.58 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6786,12 +8306,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "f9f01e1e-84ab-4f61-a3b3-9526ac256eaf")
+			(uuid "1e568475-d4d2-4c88-8d05-5694ae2dcf6c")
 		)
 		(instances
 			(project "resonance_converter_controller_comm"
 				(path "/1d124a05-d993-4681-a300-7289982b83cb/2292af5d-552d-4af7-942f-ac6c43b7fc21"
-					(reference "#PWR0367")
+					(reference "#FLG02")
 					(unit 1)
 				)
 			)
@@ -6870,6 +8390,176 @@
 			(project "resonance_converter_controller_comm"
 				(path "/1d124a05-d993-4681-a300-7289982b83cb/2292af5d-552d-4af7-942f-ac6c43b7fc21"
 					(reference "#PWR01")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 248.92 53.34 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "a4876437-4f31-4e1a-88ae-7ee5c3be67fb")
+		(property "Reference" "#PWR0379"
+			(at 248.92 59.69 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 248.92 58.42 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 248.92 53.34 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 248.92 53.34 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 248.92 53.34 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "fa73e17f-d3ab-46b7-9aa8-fa788be4a53f")
+		)
+		(instances
+			(project "resonance_converter_controller_comm"
+				(path "/1d124a05-d993-4681-a300-7289982b83cb/2292af5d-552d-4af7-942f-ac6c43b7fc21"
+					(reference "#PWR0379")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:C")
+		(at 248.92 72.39 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "a556cd7d-52b7-4923-b792-07b4afff560c")
+		(property "Reference" "C70"
+			(at 251.46 71.12 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "10uF"
+			(at 251.46 73.66 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
+			(at 249.885 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 248.92 72.39 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Unpolarized capacitor"
+			(at 248.92 72.39 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C15850"
+			(at 248.92 72.39 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "2"
+			(uuid "ecfa4fd9-270e-4b9f-8ce9-870d99135dd9")
+		)
+		(pin "1"
+			(uuid "5e9abd6f-49c0-4748-a5b1-84e3f6abc981")
+		)
+		(instances
+			(project "resonance_converter_controller_comm"
+				(path "/1d124a05-d993-4681-a300-7289982b83cb/2292af5d-552d-4af7-942f-ac6c43b7fc21"
+					(reference "C70")
 					(unit 1)
 				)
 			)
@@ -7020,6 +8710,17 @@
 				)
 			)
 		)
+		(property "LCSC" "C42931381"
+			(at 194.31 116.84 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "17"
 			(uuid "0fe4f5b6-0a39-4a3f-b54f-9170361bfedf")
 		)
@@ -7102,28 +8803,27 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(fields_autoplaced yes)
 		(uuid "aa6d870d-8248-4c88-8a2b-0c93a3c30869")
 		(property "Reference" "C2"
-			(at 39.37 106.6799 0)
+			(at 33.02 106.68 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
+				(justify right)
 			)
 		)
-		(property "Value" "C"
-			(at 39.37 109.2199 0)
+		(property "Value" "18pF C0G"
+			(at 33.02 109.22 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0402_1005Metric"
@@ -7159,6 +8859,17 @@
 				)
 			)
 		)
+		(property "LCSC" "C1549"
+			(at 35.56 107.95 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "2"
 			(uuid "bd3d3fa4-d6b7-491f-97a9-db388dec3e85")
 		)
@@ -7169,6 +8880,98 @@
 			(project "resonance_converter_controller_comm"
 				(path "/1d124a05-d993-4681-a300-7289982b83cb/2292af5d-552d-4af7-942f-ac6c43b7fc21"
 					(reference "C2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 158.75 80.01 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "acb02859-a2f6-40b1-b4e3-0ca88b0c4b95")
+		(property "Reference" "R42"
+			(at 161.29 78.74 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "470"
+			(at 161.29 81.28 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
+			(at 158.75 80.01 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 158.75 80.01 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 158.75 80.01 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C25117"
+			(at 158.75 80.01 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "ef212f1a-c724-4b11-b5c7-68cc2f2cfe9a")
+		)
+		(pin "2"
+			(uuid "18aa0f56-6945-4fd5-a93a-fc7adbda019c")
+		)
+		(instances
+			(project "resonance_converter_controller_comm"
+				(path "/1d124a05-d993-4681-a300-7289982b83cb/2292af5d-552d-4af7-942f-ac6c43b7fc21"
+					(reference "R42")
 					(unit 1)
 				)
 			)
@@ -7241,6 +9044,17 @@
 				)
 			)
 		)
+		(property "LCSC" "C307331"
+			(at 102.87 52.07 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "2"
 			(uuid "14eb77d6-6dcc-49b8-b6a4-5c2e054baeb7")
 		)
@@ -7251,6 +9065,161 @@
 			(project "resonance_converter_controller_comm"
 				(path "/1d124a05-d993-4681-a300-7289982b83cb/2292af5d-552d-4af7-942f-ac6c43b7fc21"
 					(reference "C12")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:VCC")
+		(at 45.72 142.24 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "b066b847-785c-42ea-ad94-95fc0b118178")
+		(property "Reference" "#PWR0376"
+			(at 45.72 146.05 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "VCC"
+			(at 45.72 138.43 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 45.72 142.24 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 45.72 142.24 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"VCC\""
+			(at 45.72 142.24 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "0b4b7446-55ce-4593-aca7-9eaa1efc5065")
+		)
+		(instances
+			(project "resonance_converter_controller_comm"
+				(path "/1d124a05-d993-4681-a300-7289982b83cb/2292af5d-552d-4af7-942f-ac6c43b7fc21"
+					(reference "#PWR0376")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 259.08 76.2 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "b316dd63-2cc5-4369-bc71-7e2c546b8b1f")
+		(property "Reference" "#PWR0383"
+			(at 259.08 82.55 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 259.08 81.28 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 259.08 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 259.08 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 259.08 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "7be2b9e3-4e56-4edf-80ed-257b15c27859")
+		)
+		(instances
+			(project "resonance_converter_controller_comm"
+				(path "/1d124a05-d993-4681-a300-7289982b83cb/2292af5d-552d-4af7-942f-ac6c43b7fc21"
+					(reference "#PWR0383")
 					(unit 1)
 				)
 			)
@@ -7356,7 +9325,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "10k"
+		(property "Value" "2.2k"
 			(at 165.1 142.24 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7400,6 +9369,28 @@
 				)
 			)
 		)
+		(property "Tolerance" "1%"
+			(at 165.1 142.24 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C25879"
+			(at 162.56 140.97 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "bd236f21-d392-4779-90c2-a407bea0cef9")
 		)
@@ -7410,83 +9401,6 @@
 			(project "resonance_converter_controller_comm"
 				(path "/1d124a05-d993-4681-a300-7289982b83cb/2292af5d-552d-4af7-942f-ac6c43b7fc21"
 					(reference "R38")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:VCC")
-		(at 172.72 137.16 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "b8517b1a-8bb2-40db-8509-bc7088e506b6")
-		(property "Reference" "#PWR0368"
-			(at 172.72 140.97 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "VCC"
-			(at 172.72 133.35 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 172.72 137.16 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 172.72 137.16 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"VCC\""
-			(at 172.72 137.16 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "84b4706b-ab73-4276-b227-07befdacec12")
-		)
-		(instances
-			(project "resonance_converter_controller_comm"
-				(path "/1d124a05-d993-4681-a300-7289982b83cb/2292af5d-552d-4af7-942f-ac6c43b7fc21"
-					(reference "#PWR0368")
 					(unit 1)
 				)
 			)
@@ -7627,6 +9541,17 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor"
+			(at 90.17 30.48 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C13585"
 			(at 90.17 30.48 0)
 			(hide yes)
 			(show_name no)
@@ -7887,6 +9812,84 @@
 		)
 	)
 	(symbol
+		(lib_id "power:GND")
+		(at 45.72 162.56 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "c22936f1-2b37-4503-add1-6ecfd41c963f")
+		(property "Reference" "#PWR0377"
+			(at 45.72 168.91 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 45.72 167.64 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 45.72 162.56 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 45.72 162.56 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 45.72 162.56 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "8054c3b6-180d-4487-a167-4dd911952732")
+		)
+		(instances
+			(project "resonance_converter_controller_comm"
+				(path "/1d124a05-d993-4681-a300-7289982b83cb/2292af5d-552d-4af7-942f-ac6c43b7fc21"
+					(reference "#PWR0377")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "Device:R")
 		(at 172.72 140.97 0)
 		(unit 1)
@@ -7952,6 +9955,17 @@
 				)
 			)
 		)
+		(property "LCSC" "C25744"
+			(at 172.72 140.97 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "7d18bcec-540d-48ef-9ed4-d88907486f2a")
 		)
@@ -7968,8 +9982,8 @@
 		)
 	)
 	(symbol
-		(lib_id "power:GND")
-		(at 229.87 93.98 0)
+		(lib_id "Device:L")
+		(at 237.49 68.58 90)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -7977,11 +9991,9 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "c6c5b0c0-5d12-4032-8a5c-cb285c173f08")
-		(property "Reference" "#PWR017"
-			(at 229.87 100.33 0)
-			(hide yes)
+		(uuid "c9d7a12f-2c51-4839-a599-b99e10c8444e")
+		(property "Reference" "L2"
+			(at 237.49 65.405 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7990,8 +10002,8 @@
 				)
 			)
 		)
-		(property "Value" "GND"
-			(at 229.87 99.06 0)
+		(property "Value" "1uH"
+			(at 237.49 71.12 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -8000,8 +10012,8 @@
 				)
 			)
 		)
-		(property "Footprint" ""
-			(at 229.87 93.98 0)
+		(property "Footprint" "Inductor_SMD:L_0805_2012Metric"
+			(at 237.49 68.58 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8012,7 +10024,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 229.87 93.98 0)
+			(at 237.49 68.58 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8022,8 +10034,19 @@
 				)
 			)
 		)
-		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 229.87 93.98 0)
+		(property "Description" "Inductor, DCR < 1 ohm, >= 300 mA"
+			(at 237.49 68.58 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C113100"
+			(at 237.49 68.58 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8034,12 +10057,107 @@
 			)
 		)
 		(pin "1"
-			(uuid "8a7f4874-1dd9-4faa-b3b2-bfa531b36b32")
+			(uuid "7eee58cc-4d0a-4106-b5d9-c0a515b24efd")
+		)
+		(pin "2"
+			(uuid "63c8d81b-8a1d-48ae-a6ec-1b59f4b78e39")
 		)
 		(instances
 			(project "resonance_converter_controller_comm"
 				(path "/1d124a05-d993-4681-a300-7289982b83cb/2292af5d-552d-4af7-942f-ac6c43b7fc21"
-					(reference "#PWR017")
+					(reference "L2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 148.59 80.01 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "ca3342e4-5761-4a77-b152-8afc13e3ad5e")
+		(property "Reference" "R41"
+			(at 151.13 78.74 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "2.2k"
+			(at 151.13 81.28 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
+			(at 148.59 80.01 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 148.59 80.01 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 148.59 80.01 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C25879"
+			(at 148.59 80.01 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "2150f734-f127-4214-b262-e4f0fd4b2f3d")
+		)
+		(pin "2"
+			(uuid "07712149-0f19-4cb5-ba8a-1af2ee1788b6")
+		)
+		(instances
+			(project "resonance_converter_controller_comm"
+				(path "/1d124a05-d993-4681-a300-7289982b83cb/2292af5d-552d-4af7-942f-ac6c43b7fc21"
+					(reference "R41")
 					(unit 1)
 				)
 			)
@@ -8068,7 +10186,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "10K"
+		(property "Value" "10k"
 			(at 59.69 80.0099 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8102,6 +10220,17 @@
 			)
 		)
 		(property "Description" "Resistor"
+			(at 57.15 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C25744"
 			(at 57.15 78.74 0)
 			(hide yes)
 			(show_name no)
@@ -8150,7 +10279,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "C"
+		(property "Value" "18pF C0G"
 			(at 57.15 109.2199 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8184,6 +10313,17 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor"
+			(at 53.34 107.95 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C1549"
 			(at 53.34 107.95 0)
 			(hide yes)
 			(show_name no)
@@ -8274,6 +10414,17 @@
 				)
 			)
 		)
+		(property "LCSC" "C307331"
+			(at 233.68 140.97 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "f624a71d-7f98-4337-a5ce-93edb98b98e3")
 		)
@@ -8284,6 +10435,84 @@
 			(project "resonance_converter_controller_comm"
 				(path "/1d124a05-d993-4681-a300-7289982b83cb/2292af5d-552d-4af7-942f-ac6c43b7fc21"
 					(reference "C6")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:VAA")
+		(at 162.56 137.16 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "d98e4f16-5831-460f-9834-88a02eb2b6a4")
+		(property "Reference" "#PWR015"
+			(at 162.56 140.97 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "VAA"
+			(at 162.56 132.08 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 162.56 137.16 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 162.56 137.16 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"VAA\""
+			(at 162.56 137.16 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "52972b42-5721-4a83-8f31-c7d8dc37fb9f")
+		)
+		(instances
+			(project "resonance_converter_controller_comm"
+				(path "/1d124a05-d993-4681-a300-7289982b83cb/2292af5d-552d-4af7-942f-ac6c43b7fc21"
+					(reference "#PWR015")
 					(unit 1)
 				)
 			)
@@ -8434,6 +10663,17 @@
 				)
 			)
 		)
+		(property "LCSC" "C52923"
+			(at 115.57 52.07 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "2"
 			(uuid "114994b7-e33b-48bb-a991-94ec553bc026")
 		)
@@ -8516,6 +10756,17 @@
 				)
 			)
 		)
+		(property "LCSC" "C15195"
+			(at 127 30.48 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "1"
 			(uuid "e6db65be-9369-42fe-b79d-5256fb111b81")
 		)
@@ -8554,7 +10805,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "10K"
+		(property "Value" "10k"
 			(at 49.53 55.8799 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8598,6 +10849,17 @@
 				)
 			)
 		)
+		(property "LCSC" "C25744"
+			(at 46.99 54.61 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "2"
 			(uuid "2c2bbb3d-89d6-4a07-abdd-2262497ac015")
 		)
@@ -8614,41 +10876,39 @@
 		)
 	)
 	(symbol
-		(lib_id "Device:C")
-		(at 229.87 90.17 0)
+		(lib_id "power:VCC")
+		(at 148.59 76.2 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
-		(in_bom yes)
+		(in_bom no)
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "e1bcf7a6-b19b-4001-b288-2726605da286")
-		(property "Reference" "C10"
-			(at 233.68 88.8999 0)
+		(uuid "e1f50da1-d477-4ad5-b570-ceb06daad8ba")
+		(property "Reference" "#PWR0374"
+			(at 148.59 80.01 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
 			)
 		)
-		(property "Value" "22uF"
-			(at 233.68 91.4399 0)
+		(property "Value" "VCC"
+			(at 148.59 72.39 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_1206_3216Metric"
-			(at 230.8352 93.98 0)
+		(property "Footprint" ""
+			(at 148.59 76.2 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8659,7 +10919,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 229.87 90.17 0)
+			(at 148.59 76.2 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8669,8 +10929,8 @@
 				)
 			)
 		)
-		(property "Description" "Unpolarized capacitor"
-			(at 229.87 90.17 0)
+		(property "Description" "Power symbol creates a global label with name \"VCC\""
+			(at 148.59 76.2 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8681,15 +10941,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "8c12ccf2-8837-453d-aafa-e27f2bf3abcc")
-		)
-		(pin "2"
-			(uuid "050c02b8-8e5a-466b-88c7-f14ed7ee3651")
+			(uuid "01d555d8-742d-4c84-824c-271696b24cbd")
 		)
 		(instances
 			(project "resonance_converter_controller_comm"
 				(path "/1d124a05-d993-4681-a300-7289982b83cb/2292af5d-552d-4af7-942f-ac6c43b7fc21"
-					(reference "C10")
+					(reference "#PWR0374")
 					(unit 1)
 				)
 			)
@@ -8752,6 +11009,17 @@
 			)
 		)
 		(property "Description" "Resistor"
+			(at 241.3 101.6 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C25120"
 			(at 241.3 101.6 0)
 			(hide yes)
 			(show_name no)
@@ -8850,6 +11118,84 @@
 			(project "resonance_converter_controller_comm"
 				(path "/1d124a05-d993-4681-a300-7289982b83cb/2292af5d-552d-4af7-942f-ac6c43b7fc21"
 					(reference "#PWR05")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:VAA")
+		(at 231.14 68.58 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "e94e6157-8d03-4d7b-8835-a77037b05a81")
+		(property "Reference" "#PWR0381"
+			(at 231.14 72.39 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "VAA"
+			(at 231.14 63.5 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 231.14 68.58 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 231.14 68.58 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"VAA\""
+			(at 231.14 68.58 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "97c9515e-bd93-4d10-a24b-f9deb21bdc8f")
+		)
+		(instances
+			(project "resonance_converter_controller_comm"
+				(path "/1d124a05-d993-4681-a300-7289982b83cb/2292af5d-552d-4af7-942f-ac6c43b7fc21"
+					(reference "#PWR0381")
 					(unit 1)
 				)
 			)
@@ -8990,6 +11336,17 @@
 			)
 		)
 		(property "Description" "Resistor"
+			(at 251.46 101.6 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C25120"
 			(at 251.46 101.6 0)
 			(hide yes)
 			(show_name no)
@@ -9172,83 +11529,6 @@
 		)
 	)
 	(symbol
-		(lib_id "power:VCC")
-		(at 152.4 137.16 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "f8335a1c-d7e5-458b-9a2e-2a8de8a36b71")
-		(property "Reference" "#PWR0366"
-			(at 152.4 140.97 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "VCC"
-			(at 152.4 133.35 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 152.4 137.16 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 152.4 137.16 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"VCC\""
-			(at 152.4 137.16 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "be200aef-554d-45b9-9b03-ff0d2ba8c51b")
-		)
-		(instances
-			(project "resonance_converter_controller_comm"
-				(path "/1d124a05-d993-4681-a300-7289982b83cb/2292af5d-552d-4af7-942f-ac6c43b7fc21"
-					(reference "#PWR0366")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "power:GND")
 		(at 191.77 137.16 0)
 		(unit 1)
@@ -9327,8 +11607,8 @@
 		)
 	)
 	(symbol
-		(lib_id "power:GND")
-		(at 204.47 93.98 0)
+		(lib_id "power:VAA")
+		(at 172.72 137.16 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -9337,9 +11617,9 @@
 		(in_pos_files yes)
 		(dnp no)
 		(fields_autoplaced yes)
-		(uuid "fc1df03a-c66a-448d-922b-cc66c340288a")
-		(property "Reference" "#PWR015"
-			(at 204.47 100.33 0)
+		(uuid "fc6b0cf2-b8cf-476e-a94c-9293b520fb02")
+		(property "Reference" "#PWR016"
+			(at 172.72 140.97 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9349,8 +11629,8 @@
 				)
 			)
 		)
-		(property "Value" "GND"
-			(at 204.47 99.06 0)
+		(property "Value" "VAA"
+			(at 172.72 132.08 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -9360,7 +11640,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 204.47 93.98 0)
+			(at 172.72 137.16 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9371,7 +11651,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 204.47 93.98 0)
+			(at 172.72 137.16 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9381,8 +11661,8 @@
 				)
 			)
 		)
-		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 204.47 93.98 0)
+		(property "Description" "Power symbol creates a global label with name \"VAA\""
+			(at 172.72 137.16 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9393,12 +11673,104 @@
 			)
 		)
 		(pin "1"
-			(uuid "7e078cae-67eb-4b03-af87-bf5a82a11a0d")
+			(uuid "d39765bd-9f19-46e1-bfb9-1e52e11f46d5")
 		)
 		(instances
 			(project "resonance_converter_controller_comm"
 				(path "/1d124a05-d993-4681-a300-7289982b83cb/2292af5d-552d-4af7-942f-ac6c43b7fc21"
-					(reference "#PWR015")
+					(reference "#PWR016")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 45.72 146.05 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "fd873f51-aae4-4626-b47b-158fcb501c21")
+		(property "Reference" "R43"
+			(at 48.26 144.78 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "5.1k"
+			(at 48.26 147.32 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
+			(at 45.72 146.05 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 45.72 146.05 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 45.72 146.05 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C25905"
+			(at 45.72 146.05 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "7ca602b7-ef49-4175-8a68-a944a5101c95")
+		)
+		(pin "2"
+			(uuid "15b17e91-31ef-4e5e-a4e0-1428d3db1a43")
+		)
+		(instances
+			(project "resonance_converter_controller_comm"
+				(path "/1d124a05-d993-4681-a300-7289982b83cb/2292af5d-552d-4af7-942f-ac6c43b7fc21"
+					(reference "R43")
 					(unit 1)
 				)
 			)
@@ -9426,7 +11798,7 @@
 				)
 			)
 		)
-		(property "Value" "DP83822IRHBR"
+		(property "Value" "DP83822IFRHBR"
 			(at 101.6 66.04 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9508,7 +11880,7 @@
 				(justify bottom)
 			)
 		)
-		(property "MPN" "DP83822IRHBR"
+		(property "MPN" "DP83822IFRHBR"
 			(at 101.6 109.22 0)
 			(hide yes)
 			(show_name no)
@@ -9566,6 +11938,17 @@
 					(size 1.27 1.27)
 				)
 				(justify bottom)
+			)
+		)
+		(property "LCSC" "C130498"
+			(at 101.6 109.22 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
 			)
 		)
 		(pin "31"
