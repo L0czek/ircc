@@ -6034,6 +6034,17 @@
 		)
 		(uuid "e31e36d3-14e9-45c4-ad29-d1745f0f70db")
 	)
+	(text "TODO 2026-12-16: ESP antenna (comm board) sits 5 mm under this SD section.\nPCB: J1, U21, C90, C92, R69 and D38 are above the comm-board antenna notch\n(x 141.4-147.6, y 72.7-94.7); all 6 copper layers are poured there.\nExpect detuning / range loss. Options: move the SD section + keepout on all\nlayers over the notch, or move U1 on the comm board so the antenna sticks\nout past the controller edge. D38 must stay under the IO-board light hole."
+		(exclude_from_sim no)
+		(at 365.76 304.8 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "2c62d292-acb4-4705-9f79-6819eb103d92")
+	)
 	(junction
 		(at 401.32 246.38)
 		(diameter 0)
@@ -9512,16 +9523,15 @@
 		)
 		(uuid "51af53ef-8935-4a9d-b7ec-7bd3e16bdd23")
 	)
-	(hierarchical_label "LCD_MOSI"
-		(shape input)
+	(label "SPI3_MOSI_MCU"
 		(at 250.19 214.63 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left)
+			(justify left bottom)
 		)
-		(uuid "51e168d4-9c98-4bbc-ad56-e0d586f9903f")
+		(uuid "3505f9b9-eaf4-451b-9fe8-ee333e4080a2")
 	)
 	(hierarchical_label "USB_CC2"
 		(shape input)
@@ -9567,16 +9577,15 @@
 		)
 		(uuid "5c7d91d2-4e10-4fd5-9695-9452e558fd98")
 	)
-	(hierarchical_label "LCD_SCK"
-		(shape input)
+	(label "SPI3_SCK_MCU"
 		(at 250.19 209.55 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left)
+			(justify left bottom)
 		)
-		(uuid "5d033b20-31ef-4cee-9b69-40b48258aef0")
+		(uuid "fec0e84a-9718-4dca-b073-953972e5d59f")
 	)
 	(hierarchical_label "ENCODER_CHB"
 		(shape input)
@@ -9754,7 +9763,7 @@
 		)
 		(uuid "7d83979a-10e7-46b8-8501-a0a50cc2978c")
 	)
-	(hierarchical_label "LCD_SS"
+	(hierarchical_label "LCD_CS"
 		(shape input)
 		(at 250.19 135.89 0)
 		(effects
@@ -9798,7 +9807,7 @@
 		)
 		(uuid "8e46b2da-0120-4e36-9f2a-a38fb738cd3a")
 	)
-	(hierarchical_label "LCD_MISO"
+	(hierarchical_label "SPI3_MISO"
 		(shape input)
 		(at 250.19 212.09 0)
 		(effects
@@ -10688,8 +10697,8 @@
 		)
 	)
 	(symbol
-		(lib_id "power:GND")
-		(at 83.82 365.76 0)
+		(lib_id "power:+3.3V")
+		(at 83.82 365.76 180)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -10700,7 +10709,7 @@
 		(fields_autoplaced yes)
 		(uuid "0e82c0fd-e0a0-4b92-a263-f039e62173fe")
 		(property "Reference" "#PWR0245"
-			(at 83.82 372.11 0)
+			(at 83.82 369.57 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -10710,8 +10719,8 @@
 				)
 			)
 		)
-		(property "Value" "GND"
-			(at 83.82 370.84 0)
+		(property "Value" "+3.3V"
+			(at 83.82 371.348 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -19858,5 +19867,406 @@
 				)
 			)
 		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 295.91 205.74 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "d8a95eca-e90f-48c4-86cc-269926235d96")
+		(property "Reference" "R89"
+			(at 295.91 203.2 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "33R"
+			(at 295.91 208.28 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
+			(at 295.91 205.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 295.91 205.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 295.91 205.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C25105"
+			(at 295.91 205.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "1cc8128a-0afb-4b7b-a702-11c9c42fa0a4")
+		)
+		(pin "2"
+			(uuid "940291c0-62cd-4dbe-99c7-3913c4a06e2b")
+		)
+		(instances
+			(project "resoncance_converter_controller"
+				(path "/834b5629-1e5f-4005-abd6-bf54830363e9/15131707-a373-4e81-a819-650b2bdd47d7"
+					(reference "R89")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "SPI3_SCK_MCU"
+		(at 292.1 205.74 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "8afbccbd-f3c7-45df-8a8e-b26773454f9a")
+	)
+	(hierarchical_label "SPI3_SCK"
+		(shape input)
+		(at 299.72 205.74 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "f30fb153-bcc8-419b-a27f-cdfdaa94f86a")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 295.91 215.9 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "edc69051-abd0-4185-b5be-cfaac616b88b")
+		(property "Reference" "R90"
+			(at 295.91 213.36 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "33R"
+			(at 295.91 218.44 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
+			(at 295.91 215.9 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 295.91 215.9 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 295.91 215.9 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C25105"
+			(at 295.91 215.9 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "080f80fc-af7b-41eb-b85d-9554fc4f1175")
+		)
+		(pin "2"
+			(uuid "460545f0-4eef-4cf8-8bdd-97b05095d35e")
+		)
+		(instances
+			(project "resoncance_converter_controller"
+				(path "/834b5629-1e5f-4005-abd6-bf54830363e9/15131707-a373-4e81-a819-650b2bdd47d7"
+					(reference "R90")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "SPI3_MOSI_MCU"
+		(at 292.1 215.9 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "8cbdfbfc-248c-4812-930a-3fa6b840f268")
+	)
+	(hierarchical_label "SPI3_MOSI"
+		(shape input)
+		(at 299.72 215.9 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "1bcd7dc1-360b-4a5a-9cda-07ee36d5eb48")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 81.28 349.25 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "80c9cf5f-3142-4499-9f0b-882fcb7072ac")
+		(property "Reference" "R93"
+			(at 78.74 347.98 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "10k"
+			(at 78.74 350.52 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
+			(at 79.502 349.25 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 81.28 349.25 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 81.28 349.25 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C25744"
+			(at 83.82 350.52 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "0993437f-47d3-4c5e-bc0d-5b4b67294d98")
+		)
+		(pin "2"
+			(uuid "8e240306-0b6c-456d-9a84-b601d29141e9")
+		)
+		(instances
+			(project "resoncance_converter_controller"
+				(path "/834b5629-1e5f-4005-abd6-bf54830363e9/15131707-a373-4e81-a819-650b2bdd47d7"
+					(reference "R93")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:+3.3V")
+		(at 81.28 345.44 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "8d7fac31-b9bc-432f-b69c-c3f7a18b5275")
+		(property "Reference" "#PWR0277"
+			(at 81.28 349.25 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+3.3V"
+			(at 81.28 340.36 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 81.28 345.44 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 81.28 345.44 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+3.3V\""
+			(at 81.28 345.44 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "273c0da9-5464-4d41-843f-5382fa717fae")
+		)
+		(instances
+			(project "resoncance_converter_controller"
+				(path "/834b5629-1e5f-4005-abd6-bf54830363e9/15131707-a373-4e81-a819-650b2bdd47d7"
+					(reference "#PWR0277")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(junction
+		(at 81.28 353.06)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "ca2f3a98-b07f-4d21-a9ff-773f9a51af0f")
 	)
 )

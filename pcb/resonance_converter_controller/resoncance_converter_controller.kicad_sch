@@ -3027,16 +3027,6 @@
 	)
 	(wire
 		(pts
-			(xy 186.69 139.7) (xy 186.69 156.21)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "5dee2958-7098-400c-b6ab-b669ca565aa9")
-	)
-	(wire
-		(pts
 			(xy 233.68 53.34) (xy 238.76 53.34)
 		)
 		(stroke
@@ -4437,16 +4427,6 @@
 	)
 	(wire
 		(pts
-			(xy 186.69 156.21) (xy 205.74 156.21)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "e2304cfa-2b5b-4914-bf92-3e5cb933d778")
-	)
-	(wire
-		(pts
 			(xy 95.25 93.98) (xy 114.3 93.98)
 		)
 		(stroke
@@ -4765,7 +4745,7 @@
 		)
 		(uuid "fd76b0e1-1d40-4c75-8c9e-b6ab20a80bc7")
 	)
-	(global_label "LCD_MISO"
+	(global_label "SPI3_MISO"
 		(shape input)
 		(at 205.74 140.97 0)
 		(fields_autoplaced yes)
@@ -5042,30 +5022,6 @@
 		(uuid "1c88c161-5831-46fa-901d-743828a34b61")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 272.83 25.4 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-	)
-	(global_label "LCD_BL"
-		(shape input)
-		(at 205.74 156.21 0)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "1ee8ce90-c51c-4d05-b434-c5b37a741004")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 215.559 156.21 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5365,7 +5321,7 @@
 			)
 		)
 	)
-	(global_label "LCD_SS"
+	(global_label "LCD_CS"
 		(shape input)
 		(at 205.74 148.59 0)
 		(fields_autoplaced yes)
@@ -5509,7 +5465,7 @@
 			)
 		)
 	)
-	(global_label "LCD_SCK"
+	(global_label "SPI3_SCK"
 		(shape input)
 		(at 205.74 146.05 0)
 		(fields_autoplaced yes)
@@ -6205,7 +6161,7 @@
 			)
 		)
 	)
-	(global_label "LCD_MOSI"
+	(global_label "SPI3_MOSI"
 		(shape input)
 		(at 205.74 143.51 0)
 		(fields_autoplaced yes)
@@ -12576,7 +12532,7 @@
 				(justify left)
 			)
 		)
-		(pin "LCD_SCK" input
+		(pin "SPI3_SCK" input
 			(at 196.85 139.7 270)
 			(uuid "20b8f000-e34c-480a-9aef-883bf50cc4ef")
 			(effects
@@ -12636,7 +12592,7 @@
 				(justify left)
 			)
 		)
-		(pin "LCD_SS" input
+		(pin "LCD_CS" input
 			(at 194.31 139.7 270)
 			(uuid "0f69640f-b17e-4945-8e0f-e5d1285013ec")
 			(effects
@@ -12716,7 +12672,7 @@
 				(justify left)
 			)
 		)
-		(pin "LCD_MOSI" input
+		(pin "SPI3_MOSI" input
 			(at 199.39 139.7 270)
 			(uuid "d33f1b4e-7b8f-4e4d-86f8-af7eabaedc56")
 			(effects
@@ -12786,7 +12742,7 @@
 				(justify left)
 			)
 		)
-		(pin "LCD_MISO" input
+		(pin "SPI3_MISO" input
 			(at 201.93 139.7 270)
 			(uuid "ec07b594-e193-4b8f-b8a9-50419bfe6ca4")
 			(effects
@@ -12839,16 +12795,6 @@
 		(pin "GND" input
 			(at 118.11 139.7 270)
 			(uuid "8ab96b9e-65b8-4ab6-bab2-4d59de5a2493")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(pin "LCD_BL" input
-			(at 186.69 139.7 270)
-			(uuid "a1116e30-7417-4771-a3f1-b91681f20947")
 			(effects
 				(font
 					(size 1.27 1.27)

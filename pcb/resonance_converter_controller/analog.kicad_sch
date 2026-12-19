@@ -2427,6 +2427,17 @@
 			(embedded_fonts no)
 		)
 	)
+	(text "TODO 2026-12-15: OCD bandwidth too low\n(~0.6 MHz, 50k node at U8/U20 +IN).\nScale 10x down, same 0402 footprints:\nR31,R33,R60,R62 10K -> 1K\nR32,R61 20K -> 2K\nR34,R35,R63,R64 100K -> 10K\nCheck first: CT burden sees ~0.7k,\nOPA2354 drives 1k.\nNote: R91/R92 100R (input protection, added\n2026-12-16) then give ~10% gain error vs\nthe 1K input: calibrate via DAC threshold\nor lower R91/R92 to ~33R."
+		(exclude_from_sim no)
+		(at 142.24 177.8 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "39dacccb-e850-40c5-b0ed-637756d2dab9")
+	)
 	(junction
 		(at 67.31 248.92)
 		(diameter 0)
@@ -4847,7 +4858,7 @@
 	)
 	(hierarchical_label "FB_OCD2"
 		(shape input)
-		(at 177.8 209.55 180)
+		(at 170.18 209.55 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -4913,7 +4924,7 @@
 	)
 	(hierarchical_label "FB_OCD"
 		(shape input)
-		(at 41.91 147.32 180)
+		(at 34.29 147.32 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -16255,6 +16266,188 @@
 			(project "resoncance_converter_controller"
 				(path "/834b5629-1e5f-4005-abd6-bf54830363e9/2d8a78c4-d291-4182-998b-27ebff13b848"
 					(reference "#PWR0231")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 38.1 147.32 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "3e276175-c93f-4c1b-9fd4-9405e6e871e3")
+		(property "Reference" "R91"
+			(at 38.1 140.97 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "100R"
+			(at 38.1 143.51 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 38.1 149.098 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 38.1 147.32 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 38.1 147.32 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C22775"
+			(at 38.1 143.51 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "2a32149a-3db7-4d40-b28f-be3331b6a637")
+		)
+		(pin "2"
+			(uuid "5a64eab6-3c06-4d01-a33c-ffb1576dd806")
+		)
+		(instances
+			(project "resoncance_converter_controller"
+				(path "/834b5629-1e5f-4005-abd6-bf54830363e9/2d8a78c4-d291-4182-998b-27ebff13b848"
+					(reference "R91")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 173.99 209.55 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "37d358a6-197c-44ac-b3e8-f7d23c32a002")
+		(property "Reference" "R92"
+			(at 173.99 203.2 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "100R"
+			(at 173.99 205.74 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 173.99 211.328 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 173.99 209.55 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 173.99 209.55 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C22775"
+			(at 173.99 205.74 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "4687d519-dc5f-48fa-b83f-d657cd8a4fa9")
+		)
+		(pin "2"
+			(uuid "0bc667c1-7389-4901-a47a-78ac035958d7")
+		)
+		(instances
+			(project "resoncance_converter_controller"
+				(path "/834b5629-1e5f-4005-abd6-bf54830363e9/2d8a78c4-d291-4182-998b-27ebff13b848"
+					(reference "R92")
 					(unit 1)
 				)
 			)
