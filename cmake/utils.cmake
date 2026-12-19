@@ -62,6 +62,18 @@ function(configure_gdb)
         COMMENT "Flashing and reseting"
     )
 
+    # One-time per board: PB8-BOOT0 doubles as INT_I2C_SCL (pulled high), so with the factory option
+    # bytes the MCU boots into the ROM bootloader. FLASH_OPTR (offset 0x20): nSWBOOT0 (bit 26) = 0 ->
+    # BOOT0 comes from nBOOT0 (bit 27) = 1 -> always boot from flash. option_load resets the MCU.
+    add_custom_target(option_bytes
+        COMMAND gdb -batch -ex "tar ext :${gdb_port}" -ex "monitor reset halt"
+            -ex "monitor stm32l4x option_read 0 0x20"
+            -ex "monitor stm32l4x option_write 0 0x20 0x08000000 0x0C000000"
+            -ex "monitor stm32l4x option_read 0 0x20"
+            -ex "monitor stm32l4x option_load 0"
+        WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
+        COMMENT "Setting option bytes: nSWBOOT0 = 0, nBOOT0 = 1 (boot from flash, PB8 free)"
+    )
 
 endfunction(configure_gdb)
 

@@ -67,6 +67,17 @@ Flashing and debugging
 			 make gdb
 			 ```
 
+	3. Once per new board (with `make openocd` running), set the option bytes:
+
+		 ```bash
+		 make option_bytes
+		 ```
+
+		 PB8-BOOT0 is also the I2C SCL line and is pulled high, so with factory option bytes the
+		 MCU boots into the ST ROM bootloader. This sets nSWBOOT0 = 0 and nBOOT0 = 1 (FLASH_OPTR
+		 0xFFEFF8AA → 0xFBEFF8AA on a fresh part), so it always boots from flash. Power-cycle the
+		 board afterwards if it doesn't start.
+
 - Or use your preferred OpenOCD/ST-Link workflow if you have a different setup.
 
 Protocol and message formats
